@@ -38,6 +38,11 @@
       "agentSigningAddress": "0x0Fa2A0B64Ea66Fe8153bAf1D88C3480aab55174D",
       "ownerWallet": "0x0339DCD1Af5c464Ff25195f015Ee0DCA161eB74A",
       "registeredAtBlock": 82637919
+    },
+    {
+      "agentId": 10244,
+      "agentRegistry": "eip155:42220:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+      "txHash": "0x46e1fc2f7bf325d0b80e28d64335da5994ca19eecd2d73a4978142287d2fd8cf"
     }
   ]
 }

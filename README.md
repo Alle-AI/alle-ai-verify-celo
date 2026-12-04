@@ -3,11 +3,12 @@
 **Open Multi-Model AI Output Verification & Consensus Attestation Infrastructure for the Celo Agent Economy**  
 Built by **Alle-AI LTD** ([alle-ai.com](https://alle-ai.com)) · Licensed under **MIT**
 
-> **Status (3 Dec 2026).** Hosted service: <https://verify.alle-ai.com> (currently pointed at Celo Sepolia).
-> Live on Celo mainnet today: Self Agent ID #202 only. `VerificationRegistry` is deployed on Celo Sepolia;
-> the mainnet deployment is pending. The six Sepolia attestations below were produced by a deterministic
-> test evaluator to exercise the contract and anchoring flow. They are not the output of live model calls
-> and are not mainnet usage. Since then the engine calls real models only and refuses to attest otherwise.
+> **Status (4 Dec 2026).** Live on Celo mainnet. Hosted service: <https://verify.alle-ai.com>.
+> `VerificationRegistry` is deployed and source-verified at
+> [`0xcb33d73e8f301173187e29c8cbb3892a96612edf`](https://celoscan.io/address/0xcb33d73e8f301173187e29c8cbb3892a96612edf), the verifier is registered as
+> ERC-8004 agent #10244, and six attestations produced by live model calls are anchored. All six are our
+> own launch calls; there is no external usage yet. The earlier Celo Sepolia attestations `#0`-`#5` used a
+> deterministic test evaluator and are kept only as test evidence of the contract flow.
 
 ---
 
@@ -33,6 +34,14 @@ When autonomous AI agents execute trades, summarize research, or call external A
 | **Live ERC-8004 / Self Agent Card** | `eip155:42220:0xaC3DF9ABf80d0F5c020C06B04Cced27763355944` (`#202`) | [`https://agent-api.self.xyz/api/cards/42220/202`](https://agent-api.self.xyz/api/cards/42220/202) |
 | **Agent Owner Wallet** | `0x0339DCD1Af5c464Ff25195f015Ee0DCA161eB74A` | [View on Celoscan](https://celoscan.io/address/0x0339DCD1Af5c464Ff25195f015Ee0DCA161eB74A) |
 | **Self Agent Signing Address** | `0x0Fa2A0B64Ea66Fe8153bAf1D88C3480aab55174D` | `isVerifiedAgent = true`, `isProofFresh = true` (Passport NFC ZK Proof) |
+| **`VerificationRegistry` Smart Contract** | `0xcb33d73e8f301173187e29c8cbb3892a96612edf` | [Celoscan](https://celoscan.io/address/0xcb33d73e8f301173187e29c8cbb3892a96612edf) · [Verified source on Blockscout](https://celo.blockscout.com/address/0xcb33d73e8f301173187e29c8cbb3892a96612edf?tab=contract) · [Deploy Tx](https://celoscan.io/tx/0x7e543673f6f65a7205ad51d685f583039af7c981e452bc84ff98c4c844867528) |
+| **Canonical ERC-8004 Identity** | **Agent ID `#10244`** (`0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`) | [Registration Tx](https://celoscan.io/tx/0x46e1fc2f7bf325d0b80e28d64335da5994ca19eecd2d73a4978142287d2fd8cf) · [Link Tx](https://celoscan.io/tx/0x9e84798a2d26687023f8269ae0a8e6e4d255a285848f0bada1842c7e9f614162) |
+| **Attestation `#0`** | true fact, AGREE 99.70%, 3 models | [Tx `0x45544942...`](https://celoscan.io/tx/0x4554494247507fb97273a43da268bc3c99ad491164ba5df60a5fd583c51fd1a5) |
+| **Attestation `#1`** | true fact, AGREE 97.90%, 3 models | [Tx `0x24d77201...`](https://celoscan.io/tx/0x24d772017abe10fc4e5ed8b278d967a8068b7ad5f0e95830808166f6bc368270) |
+| **Attestation `#2`** | models did not agree, SPLIT 47.75%, 2 of 3 models returned a usable answer | [Tx `0xec0b03fc...`](https://celoscan.io/tx/0xec0b03fcffc0f2ef99a4516dddabd10bf83f9b33880709d65a886810fb000dc9) |
+| **Attestation `#3`** | false claim, DISAGREE 99.60%, 3 models | [Tx `0x290d6450...`](https://celoscan.io/tx/0x290d64505d03b2fe794c96e9689b3b3a19f945a44cb18eac1f1d10fbb5f1f11a) |
+| **Attestation `#4`** | risk check that breaks its own cap, DISAGREE 99.70%, 3 models | [Tx `0x546d0158...`](https://celoscan.io/tx/0x546d01584f139426e9ae35f792f0a4bb1666118cc605b500c1b470d82114f093) |
+| **Attestation `#5`** | unknowable forecast, SPLIT 92.00%, 3 models | [Tx `0xf2b8967f...`](https://celoscan.io/tx/0xf2b8967f6ad710b4a8c9d52e601a6483fae23eda8fb263892078c2882e41e595) |
 
 ### Celo Sepolia Testnet (Chain ID: `11142220`) — test evidence
 Attestations `#0`–`#5` used a deterministic test evaluator, not live models.

@@ -2,7 +2,7 @@
 
 Form: <https://frontier.prezenti.xyz/>
 
-**Status: DRAFT v2 — not ready to submit.** Revised after Edidiong's review (1 Dec 2026).
+**Status: DRAFT v3 (4 Dec 2026) — mainnet is live; a few items still need Dickson.** Revised after Edidiong's review (1 Dec 2026).
 Every `[TODO: …]` must be replaced with a real link or number before submission. Nothing in
 this file may claim something that is not live and checkable. The open items are listed at
 the bottom.
@@ -20,7 +20,7 @@ the bottom.
 | KarmaGAP profile | `[TODO: real project URL from gap.karmahq.xyz]` |
 | GitHub | https://github.com/Alle-AI/alle-ai-verify-celo |
 | Fully open source | Yes (MIT) |
-| Deployed on Celo mainnet | `[TODO: tick "On Celo mainnet" only once the registry address below exists]` |
+| Deployed on Celo mainnet | On Celo mainnet |
 | Tech category | AI |
 | Lead applicant (KYC) | Dickson Agyei |
 | Email | dickson@alle-ai.com |
@@ -32,7 +32,7 @@ the bottom.
 
 **ERC-8004 registration**
 
-> Celo mainnet, canonical ERC-8004 Identity Registry `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`: Agent ID `[TODO: #id]`, registration tx `[TODO: celoscan link]`.
+> Celo mainnet, canonical ERC-8004 Identity Registry `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`: Agent ID #10244, registration tx https://celoscan.io/tx/0x46e1fc2f7bf325d0b80e28d64335da5994ca19eecd2d73a4978142287d2fd8cf
 
 **Self Agent ID**
 
@@ -67,9 +67,15 @@ A builder who needs an agent's output checked before a high-stakes action would 
 
 **Celo mainnet**
 
-- `VerificationRegistry`, source-verified: `[TODO: celoscan address link]`
-- `[TODO: N]` ERC-8021-tagged attestations (attribution code `alle_ai_verify`), each produced by live model calls: `[TODO: tx links, noting which came from Alle-Quant]`
-- Canonical ERC-8004 registration: `[TODO: tx link]`
+- `VerificationRegistry`, deployed 4 Dec 2026 and source-verified (exact match on Sourcify, verified on Blockscout): https://celoscan.io/address/0xcb33d73e8f301173187e29c8cbb3892a96612edf (source: https://celo.blockscout.com/address/0xcb33d73e8f301173187e29c8cbb3892a96612edf?tab=contract)
+- 6 ERC-8021-tagged attestations (attribution code `alle_ai_verify`), each produced by live model calls through the hosted service. These are our own launch verifications, not external usage, and none came from Alle-Quant yet:
+  - #0 (true fact, AGREE 99.70%, 3 models): https://celoscan.io/tx/0x4554494247507fb97273a43da268bc3c99ad491164ba5df60a5fd583c51fd1a5
+  - #1 (true fact, AGREE 97.90%, 3 models): https://celoscan.io/tx/0x24d772017abe10fc4e5ed8b278d967a8068b7ad5f0e95830808166f6bc368270
+  - #2 (models did not agree, SPLIT 47.75%, 2 of 3 models returned a usable answer): https://celoscan.io/tx/0xec0b03fcffc0f2ef99a4516dddabd10bf83f9b33880709d65a886810fb000dc9
+  - #3 (false claim, DISAGREE 99.60%, 3 models): https://celoscan.io/tx/0x290d64505d03b2fe794c96e9689b3b3a19f945a44cb18eac1f1d10fbb5f1f11a
+  - #4 (risk check that breaks its own cap, DISAGREE 99.70%, 3 models): https://celoscan.io/tx/0x546d01584f139426e9ae35f792f0a4bb1666118cc605b500c1b470d82114f093
+  - #5 (unknowable forecast, SPLIT 92.00%, 3 models): https://celoscan.io/tx/0xf2b8967f6ad710b4a8c9d52e601a6483fae23eda8fb263892078c2882e41e595
+- Canonical ERC-8004 registration, Agent ID #10244: https://celoscan.io/tx/0x46e1fc2f7bf325d0b80e28d64335da5994ca19eecd2d73a4978142287d2fd8cf (linked to the contract: https://celoscan.io/tx/0x9e84798a2d26687023f8269ae0a8e6e4d255a285848f0bada1842c7e9f614162)
 - Self Agent ID #202: https://celoscan.io/tx/0x2ec593a6fecef15ecfedf9f85a8dea6c7c21ba9f9cbfa7a981e24407469a8ca9
 
 **Earlier test evidence (Celo Sepolia, not mainnet usage)**
@@ -77,17 +83,17 @@ A builder who needs an agent's output checked before a high-stakes action would 
 Before mainnet we proved the contract and anchoring flow on Celo Sepolia: `VerificationRegistry` at `0x31c2f9f8527e556d25ac6fd40d760c147c4a0e16` (source-verified), ERC-8004 registration #932, and 6 attestations. Those 6 used a deterministic test evaluator to exercise each verdict path, not live model calls, so we count them as tests of the plumbing only.
 https://celo-sepolia.blockscout.com/address/0x31c2f9f8527e556d25ac6fd40d760c147c4a0e16
 
-We are early. The mainnet numbers above are small and we would rather show them as they are.
+We are early. The mainnet numbers above are small, they are all our own calls, and we would rather show them as they are.
 
 ### Demo
 
-- Hosted proof page and API: https://verify.alle-ai.com (currently pointed at Celo Sepolia; `[TODO: switch to mainnet before submitting]`)
+- Hosted proof page and API, running against Celo mainnet: https://verify.alle-ai.com
 - Walkthrough video: `[TODO: Loom/YouTube link]`
 - Source: https://github.com/Alle-AI/alle-ai-verify-celo
 
 ### How do you plan on getting agents to use your product, and what does the activation path look like for the first 10 to 100 users?
 
-The first user is our own agent. Alle-Quant, our AI trading copilot, opened a 200-user closed beta in May 2026 and converted its first paying subscriber on 29 October 2026. `[TODO: state truthfully — either "Alle-Quant now sends its pre-trade risk checks through Verify; see the mainnet attestations above" or "We are wiring Alle-Quant's pre-trade risk checks into Verify as the first integration."]`
+The first user is our own agent. Alle-Quant, our AI trading copilot, opened a 200-user closed beta in May 2026 and converted its first paying subscriber on 29 October 2026. Alle-Quant is not yet connected to Verify. Wiring its pre-trade risk checks into Verify is our first integration, and we will not count it until those receipts are on mainnet. `[TODO: Dickson to confirm this is accurate]`
 
 From there, three steps take us to the first 10 and then 100:
 
@@ -149,11 +155,14 @@ Recognition: Forbes Africa 30 Under 30, Class of 2026 `[TODO: correct profile UR
 
 ## 3. Open items before submission
 
+Done on 4 Dec 2026: real-model engine, hosted service at https://verify.alle-ai.com, mainnet deploy and source verification, ERC-8004 registration #10244, six real-model mainnet attestations.
+
+Still open, all for Dickson:
+
 1. Confirm with Prezenti (Discord) that Frontier is still open; they said on 28 Nov that most of the pool is allocated.
-2. Set `ALLE_AI_API_KEY` in `.env` and confirm the three default model IDs are valid on the Alle-AI API.
-3. Fund the deployer and agent wallets with CELO; deploy and source-verify `VerificationRegistry` on mainnet; register in the canonical ERC-8004 registry.
-4. Host the service at a public URL and point `public/agent.json` and the agent card at it.
-5. Run genuine mainnet attestations with live models, ideally from Alle-Quant.
-6. Create the Karma GAP project; record the demo video; fix the Forbes link; re-confirm the payout address.
-7. Fill every `[TODO]` above, then regenerate the PDF (the committed PDF is the old draft).
-8. Send the revised draft to Edidiong for a second pass.
+2. Create the Karma GAP project and paste its URL above.
+3. Supply the correct Forbes Africa profile URL.
+4. Re-confirm the payout address.
+5. Confirm the Alle-Quant sentence and the external-builders sentence are accurate.
+6. Record the demo video (see `DEMO_SCRIPT.md`) and paste its link.
+7. Send the revised draft to Edidiong for a second pass, then submit.

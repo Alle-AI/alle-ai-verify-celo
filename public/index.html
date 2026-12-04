@@ -125,8 +125,8 @@
         </div>
       </div>
       <div class="net-switch">
-        <button id="btn-mainnet" onclick="switchNetwork('mainnet')">Celo Mainnet</button>
-        <button id="btn-sepolia" class="active" onclick="switchNetwork('sepolia')">Celo Sepolia</button>
+        <button id="btn-mainnet" class="active" onclick="switchNetwork('mainnet')">Celo Mainnet</button>
+        <button id="btn-sepolia" onclick="switchNetwork('sepolia')">Celo Sepolia</button>
       </div>
     </header>
 
@@ -185,7 +185,7 @@
   </div>
 
   <script>
-    let currentNetwork = 'sepolia';
+    let currentNetwork = 'mainnet';
 
     function shortHex(h) {
       if (!h || h.length < 14) return h || '—';

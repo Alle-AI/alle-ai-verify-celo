@@ -9,7 +9,7 @@ Say only what is on screen. Do not quote an agreement percentage in advance; rea
 Open these tabs:
 
 1. `https://verify.alle-ai.com` with the **Celo Mainnet** button selected.
-2. The mainnet `VerificationRegistry` contract on Celoscan `[TODO: link after deploy]`.
+2. The mainnet `VerificationRegistry` contract on Celoscan https://celoscan.io/address/0xcb33d73e8f301173187e29c8cbb3892a96612edf.
 3. Self Agent ID #202: https://celoscan.io/nft/0xaC3DF9ABf80d0F5c020C06B04Cced27763355944/202
 4. A terminal with this command ready to paste:
 

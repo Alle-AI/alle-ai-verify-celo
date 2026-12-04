@@ -1,0 +1,127 @@
+[
+  {
+    "attestationId": 0,
+    "label": "Celo mainnet chain ID",
+    "claimHash": "0xfa4a5cf4e6f0e1cfef937e1ed3da05b2b69f2a8af5445e1d7dffab39d05f380e",
+    "resultHash": "0xa079c16cfb25d32a9f291549ba1223da378ec0df669bbdfb237c34f175b9a910",
+    "verdict": "AGREE",
+    "agreementBps": 9970,
+    "modelCount": 3,
+    "models": [
+      "claude-sonnet-5-5",
+      "gpt-5-5",
+      "gemini-3-1-pro"
+    ],
+    "evaluator": "live-models",
+    "attesterAgentId": 10244,
+    "timestamp": 1796394903,
+    "txHash": "0x4554494247507fb97273a43da268bc3c99ad491164ba5df60a5fd583c51fd1a5",
+    "explorerUrl": "https://celoscan.io/tx/0x4554494247507fb97273a43da268bc3c99ad491164ba5df60a5fd583c51fd1a5",
+    "network": "mainnet",
+    "chainId": 42220
+  },
+  {
+    "attestationId": 1,
+    "label": "Celo is an Ethereum L2",
+    "claimHash": "0x54a6d47f424b6f81f5d91ce109b00061120c2939d988ba2c0ce79e550fa850c8",
+    "resultHash": "0x64945111edac465a39e1f673f418579b2a0dcccf0f168046f2f101bc14268141",
+    "verdict": "AGREE",
+    "agreementBps": 9790,
+    "modelCount": 3,
+    "models": [
+      "claude-sonnet-5-5",
+      "gpt-5-5",
+      "gemini-3-1-pro"
+    ],
+    "evaluator": "live-models",
+    "attesterAgentId": 10244,
+    "timestamp": 1796394946,
+    "txHash": "0x24d772017abe10fc4e5ed8b278d967a8068b7ad5f0e95830808166f6bc368270",
+    "explorerUrl": "https://celoscan.io/tx/0x24d772017abe10fc4e5ed8b278d967a8068b7ad5f0e95830808166f6bc368270",
+    "network": "mainnet",
+    "chainId": 42220
+  },
+  {
+    "attestationId": 2,
+    "label": "ERC-8004 scope",
+    "claimHash": "0xb17b65878d86b152ec0eae3ec67bbd56dd3b156dbcd19e759b68d7aa9dbf443e",
+    "resultHash": "0x8555d8649479ead6326198806d7b18fc90e94694d9c794bb165071fb7bbef455",
+    "verdict": "SPLIT",
+    "agreementBps": 4775,
+    "modelCount": 2,
+    "models": [
+      "gpt-5-5",
+      "gemini-3-1-pro"
+    ],
+    "evaluator": "live-models",
+    "attesterAgentId": 10244,
+    "timestamp": 1796394987,
+    "txHash": "0xec0b03fcffc0f2ef99a4516dddabd10bf83f9b33880709d65a886810fb000dc9",
+    "explorerUrl": "https://celoscan.io/tx/0xec0b03fcffc0f2ef99a4516dddabd10bf83f9b33880709d65a886810fb000dc9",
+    "network": "mainnet",
+    "chainId": 42220
+  },
+  {
+    "attestationId": 3,
+    "label": "False claim check",
+    "claimHash": "0x67084d24d4493d5a99b3f92c6ea63c3047fa304c06c87c99c51edb7a20b5ec37",
+    "resultHash": "0x81fab47c775cd65cca4706b54f7f54913c461e69c87140d1c7ec457e4f9e7be0",
+    "verdict": "DISAGREE",
+    "agreementBps": 9960,
+    "modelCount": 3,
+    "models": [
+      "claude-sonnet-5-5",
+      "gpt-5-5",
+      "gemini-3-1-pro"
+    ],
+    "evaluator": "live-models",
+    "attesterAgentId": 10244,
+    "timestamp": 1796395012,
+    "txHash": "0x290d64505d03b2fe794c96e9689b3b3a19f945a44cb18eac1f1d10fbb5f1f11a",
+    "explorerUrl": "https://celoscan.io/tx/0x290d64505d03b2fe794c96e9689b3b3a19f945a44cb18eac1f1d10fbb5f1f11a",
+    "network": "mainnet",
+    "chainId": 42220
+  },
+  {
+    "attestationId": 4,
+    "label": "Risk check that breaks its own cap",
+    "claimHash": "0x5e9be5d26878a8d4ea4715451a1be975dfd3171c7394d04e8f75d2afa2e5a2c3",
+    "resultHash": "0x1c762d9ed30a736dda4bbdde260553d7cc33309f8f1b00810c822b62276a0466",
+    "verdict": "DISAGREE",
+    "agreementBps": 9970,
+    "modelCount": 3,
+    "models": [
+      "claude-sonnet-5-5",
+      "gpt-5-5",
+      "gemini-3-1-pro"
+    ],
+    "evaluator": "live-models",
+    "attesterAgentId": 10244,
+    "timestamp": 1796395036,
+    "txHash": "0x546d01584f139426e9ae35f792f0a4bb1666118cc605b500c1b470d82114f093",
+    "explorerUrl": "https://celoscan.io/tx/0x546d01584f139426e9ae35f792f0a4bb1666118cc605b500c1b470d82114f093",
+    "network": "mainnet",
+    "chainId": 42220
+  },
+  {
+    "attestationId": 5,
+    "label": "Unknowable forecast",
+    "claimHash": "0x8fdc829baf42c48148fcedbeb16a0a62b334f35c07c821b70134169542c1fded",
+    "resultHash": "0x04f00e0978669203129c1a06ee9802af02dac585daacdf1f0c0b04ceadc92422",
+    "verdict": "SPLIT",
+    "agreementBps": 9200,
+    "modelCount": 3,
+    "models": [
+      "claude-sonnet-5-5",
+      "gpt-5-5",
+      "gemini-3-1-pro"
+    ],
+    "evaluator": "live-models",
+    "attesterAgentId": 10244,
+    "timestamp": 1796395060,
+    "txHash": "0xf2b8967f6ad710b4a8c9d52e601a6483fae23eda8fb263892078c2882e41e595",
+    "explorerUrl": "https://celoscan.io/tx/0xf2b8967f6ad710b4a8c9d52e601a6483fae23eda8fb263892078c2882e41e595",
+    "network": "mainnet",
+    "chainId": 42220
+  }
+]
