@@ -45,7 +45,7 @@ Agent ID #10244 on the canonical ERC-8004 Identity Registry on Celo mainnet (0x8
 
 **Deployed on Celo mainnet** → choose **On Celo mainnet**
 
-**Self Agent ID** → choose **Yes** (if the form asks for detail anywhere, use this)
+**Self Agent ID** → choose **Already using Self ID** (if the form asks for detail anywhere, use this)
 ```
 Self Agent ID #202 on Celo mainnet (SelfAgentRegistry 0xaC3DF9ABf80d0F5c020C06B04Cced27763355944), owned by our verifier agent wallet 0x0339DCD1Af5c464Ff25195f015Ee0DCA161eB74A. Mint tx: https://celoscan.io/tx/0x2ec593a6fecef15ecfedf9f85a8dea6c7c21ba9f9cbfa7a981e24407469a8ca9
 ```
