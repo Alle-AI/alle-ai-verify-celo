@@ -16,8 +16,8 @@ the bottom.
 | Product name | Alle-AI Verify |
 | Team name | Alle-AI LTD |
 | Website | https://alle-ai.com |
-| X handle | https://x.com/alle_ai |
-| KarmaGAP profile | `[TODO: real project URL from gap.karmahq.xyz]` |
+| X handle | https://x.com/AlleAIPlatform |
+| KarmaGAP profile | https://www.karmahq.org/project/alle-ai-verify |
 | GitHub | https://github.com/Alle-AI/alle-ai-verify-celo |
 | Fully open source | Yes (MIT) |
 | Deployed on Celo mainnet | On Celo mainnet |
@@ -88,7 +88,6 @@ We are early. The mainnet numbers above are small, they are all our own calls, a
 ### Demo
 
 - Hosted proof page and API, running against Celo mainnet: https://verify.alle-ai.com
-- Walkthrough video (optional on the form): `[TODO: paste link if recorded, otherwise delete this line]`
 - Source: https://github.com/Alle-AI/alle-ai-verify-celo
 
 ### How do you plan on getting agents to use your product, and what does the activation path look like for the first 10 to 100 users?
@@ -149,7 +148,7 @@ Known limit: receipts are signed by a single attester, us. A caller is trusting 
 
 In July 2024 Alle-AI received a grant via ICP Hub Ghana to prototype blockchain-based AI output tracking. Verify is the continuation of that work, rebuilt around Celo's agent standards.
 
-Recognition: Forbes Africa 30 Under 30, Class of 2026 (https://www.forbesafrica.com/under-30/2026); NVIDIA Inception; UNICEF Startup Lab (2024); Venturecake Accelerator (2025); winner, Lablab.ai Build Your AI Startup hackathon.
+Recognition: Forbes Africa 30 Under 30, Class of 2026 (https://www.forbesafrica.com/under-30/2026/dickson_Ayei); NVIDIA Inception; UNICEF Startup Lab (2024); Venturecake Accelerator (2025); winner, Lablab.ai Build Your AI Startup hackathon.
 
 ---
 
@@ -159,7 +158,7 @@ Done on 4 Dec 2026: real-model engine, hosted service at https://verify.alle-ai.
 
 Still open, all for Dickson:
 
-1. Create the Karma GAP project (answers ready in `KARMA_GAP_ANSWERS.md`) and paste its URL above.
+1. Karma GAP project created 4 Dec 2026; check its public page loads before submitting.
 2. Re-confirm the payout address.
 3. Optional: record the demo video (see `DEMO_SCRIPT.md`) and paste its link.
 4. Send the revised draft to Edidiong for a second pass, then submit.

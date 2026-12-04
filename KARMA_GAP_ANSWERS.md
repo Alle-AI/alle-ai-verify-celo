@@ -48,7 +48,7 @@ Path to success: SDKs and an MCP server so agents can call it in one line, then 
 
 - Website: `https://verify.alle-ai.com`
 - GitHub: `https://github.com/Alle-AI/alle-ai-verify-celo`
-- X / Twitter: `https://x.com/alle_ai`
+- X / Twitter: `https://x.com/AlleAIPlatform`
 
 ## Project stage
 
