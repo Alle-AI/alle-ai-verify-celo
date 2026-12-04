@@ -2,10 +2,8 @@
 
 Form: <https://frontier.prezenti.xyz/>
 
-**Status: DRAFT v3 (4 Dec 2026) — mainnet is live; a few items still need Dickson.** Revised after Edidiong's review (1 Dec 2026).
-Every `[TODO: …]` must be replaced with a real link or number before submission. Nothing in
-this file may claim something that is not live and checkable. The open items are listed at
-the bottom.
+**Status: DRAFT v3 (4 Dec 2026) — mainnet is live; all fields filled, ready for second review.** Revised after Edidiong's review (1 Dec 2026).
+Nothing in this file may claim something that is not live and checkable.
 
 ---
 
@@ -26,7 +24,7 @@ the bottom.
 | Email | dickson@alle-ai.com |
 | Country of registration | United Kingdom (Alle-AI LTD) |
 | Logo | `public/logo.png` |
-| Grant L2 Delivery Address | `0x2eAC86dc25204f110e84f4729759E7Bb142961CF` `[TODO: Dickson to re-confirm this is the payout wallet]` |
+| Grant L2 Delivery Address | `0x2eAC86dc25204f110e84f4729759E7Bb142961CF` |
 | Who have you worked with in Celo | None of the above |
 | Agree to policies | Yes |
 
@@ -152,13 +150,8 @@ Recognition: Forbes Africa 30 Under 30, Class of 2026 (https://www.forbesafrica.
 
 ---
 
-## 3. Open items before submission
+## 3. Status before submission
 
-Done on 4 Dec 2026: real-model engine, hosted service at https://verify.alle-ai.com, mainnet deploy and source verification, ERC-8004 registration #10244, six real-model mainnet attestations.
+Done on 4 Dec 2026: real-model engine, hosted service at https://verify.alle-ai.com, mainnet deploy and source verification, ERC-8004 registration #10244, six real-model mainnet attestations, Karma GAP profile live, payout address confirmed (Dickson's MetaMask, Account 1).
 
-Still open, all for Dickson:
-
-1. Karma GAP project created 4 Dec 2026; check its public page loads before submitting.
-2. Re-confirm the payout address.
-3. Optional: record the demo video (see `DEMO_SCRIPT.md`) and paste its link.
-4. Send the revised draft to Edidiong for a second pass, then submit.
+Remaining: Edidiong's second pass, then submit at https://frontier.prezenti.xyz/. A demo video is optional (script in `DEMO_SCRIPT.md`).
