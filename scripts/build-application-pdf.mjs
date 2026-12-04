@@ -3,7 +3,8 @@
  * Renders APPLICATION_ANSWERS.md to `Alle-AI_Verify_Frontier_Application.pdf` with headless Edge
  * or Chrome. The PDF is always built from the markdown, so the two cannot drift apart.
  *
- * Usage: node scripts/build-application-pdf.mjs
+ * Usage: node scripts/build-application-pdf.mjs [--docx]
+ *   --docx also writes a Word copy (Windows with Microsoft Word only), for uploading to Google Docs.
  */
 
 import fs from "node:fs";
@@ -120,5 +121,14 @@ execFileSync(browser, ["--headless", "--disable-gpu", "--no-pdf-header-footer", 
   stdio: "ignore",
   timeout: 120_000,
 });
-fs.rmSync(tmp, { force: true });
 console.log(`Wrote ${OUT} (${Math.round(fs.statSync(OUT).size / 1024)} KB)${open ? ` — WARNING: ${open} [TODO] marker(s) remain` : ""}`);
+
+// --docx: also save a Word copy (for uploading to Google Docs). Needs Microsoft Word on Windows.
+if (process.argv.includes("--docx")) {
+  const DOCX = OUT.replace(/\.pdf$/, ".docx");
+  const q = (p) => p.replace(/'/g, "''");
+  const ps = `$w = New-Object -ComObject Word.Application; $w.Visible = $false; try { $d = $w.Documents.Open('${q(tmp)}'); $w.ActiveWindow.View.Type = 3; $d.SaveAs2('${q(DOCX)}', 16); $d.Close() } finally { $w.Quit() }`;
+  execFileSync("powershell.exe", ["-NoProfile", "-Command", ps], { stdio: "inherit", timeout: 180_000 });
+  console.log(`Wrote ${DOCX} (${Math.round(fs.statSync(DOCX).size / 1024)} KB)`);
+}
+fs.rmSync(tmp, { force: true });
