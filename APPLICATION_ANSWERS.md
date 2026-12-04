@@ -88,18 +88,18 @@ We are early. The mainnet numbers above are small, they are all our own calls, a
 ### Demo
 
 - Hosted proof page and API, running against Celo mainnet: https://verify.alle-ai.com
-- Walkthrough video: `[TODO: Loom/YouTube link]`
+- Walkthrough video (optional on the form): `[TODO: paste link if recorded, otherwise delete this line]`
 - Source: https://github.com/Alle-AI/alle-ai-verify-celo
 
 ### How do you plan on getting agents to use your product, and what does the activation path look like for the first 10 to 100 users?
 
-The first user is our own agent. Alle-Quant, our AI trading copilot, opened a 200-user closed beta in May 2026 and converted its first paying subscriber on 29 October 2026. Alle-Quant is not yet connected to Verify. Wiring its pre-trade risk checks into Verify is our first integration, and we will not count it until those receipts are on mainnet. `[TODO: Dickson to confirm this is accurate]`
+The first user is our own agent. Alle-Quant, our AI trading copilot, opened a 200-user closed beta in May 2026 and converted its first paying subscriber on 29 October 2026. Alle-Quant is not yet connected to Verify. Wiring its pre-trade risk checks into Verify is our first integration, and we will not count it until those receipts are on mainnet.
 
 From there, three steps take us to the first 10 and then 100:
 
 1. **Alle-AI's existing developers.** The Alle-AI API has 30,000+ installs. We will add an `anchor_on_celo` option to multi-model calls, so a developer already using us can get a Celo receipt without touching a wallet. This is not built yet; it is part of milestone 2.
 2. **SDKs.** TypeScript and Python packages that wrap `/v1/verify` in one function call, plus an MCP server so agent frameworks can call it as a tool. Milestone 2.
-3. **Direct outreach to Celo agent builders.** We have no external Celo integrations today. `[TODO: name anyone who has asked to try it; if nobody, keep the previous sentence.]` In the first 30 days after mainnet launch we will contact the teams already building agent infrastructure on Celo, starting with the other Frontier projects listed on prezenti.xyz (AbaPay Rails, vet402, Altana), agents registered in Celo's ERC-8004 registry, and builders in the Celo and Self developer channels, and offer each a free integration done with them. Target: 5 external teams with a working call by the end of month 2.
+3. **Direct outreach to Celo agent builders.** We have no external Celo integrations today. In the first 30 days after mainnet launch we will contact the teams already building agent infrastructure on Celo, starting with the other Frontier projects listed on prezenti.xyz (AbaPay Rails, vet402, Altana), agents registered in Celo's ERC-8004 registry, and builders in the Celo and Self developer channels, and offer each a free integration done with them. Target: 5 external teams with a working call by the end of month 2.
 
 ### What is your distribution strategy, and what examples can you point to where you have actually done it?
 
@@ -149,7 +149,7 @@ Known limit: receipts are signed by a single attester, us. A caller is trusting 
 
 In July 2024 Alle-AI received a grant via ICP Hub Ghana to prototype blockchain-based AI output tracking. Verify is the continuation of that work, rebuilt around Celo's agent standards.
 
-Recognition: Forbes Africa 30 Under 30, Class of 2026 `[TODO: correct profile URL — the old one misspelled the surname as "Ayei"]`; NVIDIA Inception; UNICEF Startup Lab (2024); Venturecake Accelerator (2025); winner, Lablab.ai Build Your AI Startup hackathon.
+Recognition: Forbes Africa 30 Under 30, Class of 2026 (https://www.forbesafrica.com/under-30/2026); NVIDIA Inception; UNICEF Startup Lab (2024); Venturecake Accelerator (2025); winner, Lablab.ai Build Your AI Startup hackathon.
 
 ---
 
@@ -159,10 +159,7 @@ Done on 4 Dec 2026: real-model engine, hosted service at https://verify.alle-ai.
 
 Still open, all for Dickson:
 
-1. Confirm with Prezenti (Discord) that Frontier is still open; they said on 28 Nov that most of the pool is allocated.
-2. Create the Karma GAP project and paste its URL above.
-3. Supply the correct Forbes Africa profile URL.
-4. Re-confirm the payout address.
-5. Confirm the Alle-Quant sentence and the external-builders sentence are accurate.
-6. Record the demo video (see `DEMO_SCRIPT.md`) and paste its link.
-7. Send the revised draft to Edidiong for a second pass, then submit.
+1. Create the Karma GAP project (answers ready in `KARMA_GAP_ANSWERS.md`) and paste its URL above.
+2. Re-confirm the payout address.
+3. Optional: record the demo video (see `DEMO_SCRIPT.md`) and paste its link.
+4. Send the revised draft to Edidiong for a second pass, then submit.
