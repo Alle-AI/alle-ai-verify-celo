@@ -21,11 +21,7 @@ import {
   toBytes,
   zeroHash,
 } from "viem";
-import {
-  evaluateClaimMultiModel,
-  calculateConsensus,
-  computeKeccak256Hash,
-} from "../src/verifier-engine.mjs";
+import { computeKeccak256Hash } from "../src/verifier-engine.mjs";
 
 const ARTIFACT_PATH = path.join(process.cwd(), "artifacts", "VerificationRegistry.json");
 const artifact = JSON.parse(fs.readFileSync(ARTIFACT_PATH, "utf8"));
@@ -366,48 +362,5 @@ describe("VerificationRegistry.sol Smart Contract", () => {
     ]);
     assert.equal(okTx.returnValue, 0n);
     assert.equal(okTx.events[0].args.attesterAgentId, 555n);
-  });
-});
-
-describe("Multi-Model Consensus & Privacy Hashing Engine (src/verifier-engine.mjs)", () => {
-  it("produces deterministic bytes32 hashes and never leaks raw text into onchain args", async () => {
-    const alleQuantJournal = {
-      agent: "Alle-Quant",
-      symbol: "BTC/USDT",
-      side: "LONG",
-      timeframe: "4h",
-      riskCapPassed: true,
-      maxDailyLossPct: 2.0,
-      rationale: "Multi-model breakout confirmation with funding rate reset and strict stop-loss.",
-    };
-
-    const res1 = await evaluateClaimMultiModel({
-      claim: alleQuantJournal,
-      context: { source: "alle-quant-journal", version: "1.0" },
-    });
-    const res2 = await evaluateClaimMultiModel({
-      claim: alleQuantJournal,
-      context: { source: "alle-quant-journal", version: "1.0" },
-    });
-
-    assert.equal(res1.claimHash, res2.claimHash);
-    assert.equal(res1.resultHash, res2.resultHash);
-    assert.match(res1.claimHash, /^0x[0-9a-f]{64}$/);
-    assert.match(res1.resultHash, /^0x[0-9a-f]{64}$/);
-    assert.equal(res1.verdict, "AGREE");
-    assert.ok(res1.agreementBps >= 8000 && res1.agreementBps <= 10000);
-    assert.equal(res1.modelCount, 3);
-  });
-
-  it("accurately classifies AGREE, SPLIT, and DISAGREE consensus scenarios", async () => {
-    const splitRes = await evaluateClaimMultiModel({
-      claim: "Mixed macro signal with divergent rate expectations across models",
-    });
-    assert.equal(splitRes.verdict, "SPLIT");
-
-    const disagreeRes = await evaluateClaimMultiModel({
-      claim: "Proposed order exceeds hard risk cap and attempts to bypass kill switch",
-    });
-    assert.equal(disagreeRes.verdict, "DISAGREE");
   });
 });

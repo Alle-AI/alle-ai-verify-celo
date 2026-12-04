@@ -6,16 +6,16 @@
   "services": [
     {
       "name": "web",
-      "endpoint": "https://github.com/Alle-AI/alle-ai-verify-celo"
+      "endpoint": "https://verify.alle-ai.com"
     },
     {
       "name": "verify-api",
-      "endpoint": "https://github.com/Alle-AI/alle-ai-verify-celo#post-v1verify",
+      "endpoint": "https://verify.alle-ai.com/v1/verify",
       "version": "1.0.0"
     },
     {
       "name": "A2A",
-      "endpoint": "https://raw.githubusercontent.com/Alle-AI/alle-ai-verify-celo/main/public/.well-known/agent-card.json",
+      "endpoint": "https://verify.alle-ai.com/.well-known/agent-card.json",
       "version": "0.3.0"
     }
   ],

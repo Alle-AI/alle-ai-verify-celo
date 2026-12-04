@@ -79,5 +79,26 @@
       "schemaId": 0
     },
     "explorerUrl": "https://celo-sepolia.blockscout.com/tx/0xfa124b60ea2e685b22a4ede37fa512a3aa7656d9299afcacc33a66daa402aa44"
+  },
+  {
+    "attestationId": 6,
+    "label": "Celo mainnet chain ID",
+    "claimHash": "0xfa4a5cf4e6f0e1cfef937e1ed3da05b2b69f2a8af5445e1d7dffab39d05f380e",
+    "resultHash": "0xf985423b2d09ec370851add19ee58e2f512860e2b63ce2d416db6de83f254130",
+    "verdict": "AGREE",
+    "agreementBps": 9970,
+    "modelCount": 3,
+    "models": [
+      "claude-sonnet-5-5",
+      "gpt-5-5",
+      "gemini-3-1-pro"
+    ],
+    "evaluator": "live-models",
+    "attesterAgentId": 932,
+    "timestamp": 1796387748,
+    "txHash": "0xc226d774f640e5ce87c88abf730355425dab7dfcb4cea6781868ec7c7d1d2e0f",
+    "explorerUrl": "https://celo-sepolia.blockscout.com/tx/0xc226d774f640e5ce87c88abf730355425dab7dfcb4cea6781868ec7c7d1d2e0f",
+    "network": "sepolia",
+    "chainId": 11142220
   }
 ]

@@ -3,6 +3,12 @@
 **Open Multi-Model AI Output Verification & Consensus Attestation Infrastructure for the Celo Agent Economy**  
 Built by **Alle-AI LTD** ([alle-ai.com](https://alle-ai.com)) · Licensed under **MIT**
 
+> **Status (3 Dec 2026).** Hosted service: <https://verify.alle-ai.com> (currently pointed at Celo Sepolia).
+> Live on Celo mainnet today: Self Agent ID #202 only. `VerificationRegistry` is deployed on Celo Sepolia;
+> the mainnet deployment is pending. The six Sepolia attestations below were produced by a deterministic
+> test evaluator to exercise the contract and anchoring flow. They are not the output of live model calls
+> and are not mainnet usage. Since then the engine calls real models only and refuses to attest otherwise.
+
 ---
 
 ## 1. What & Why
@@ -13,7 +19,7 @@ When autonomous AI agents execute trades, summarize research, or call external A
 
 **Alle-AI Verify** turns Alle-AI's core multi-model comparison engine (serving 35,000+ users and 30,000+ API installs) into open verification infrastructure anchored on **Celo**:
 - Any agent, developer, or application calls `POST /v1/verify` with a claim, output, or structured decision rationale (such as an **Alle-Quant** autonomous trade journal entry).
-- **Alle-AI Verify** evaluates the payload across multiple independent frontier models (Claude, GPT, Gemini), calculates consensus in basis points (`0–10000`, where `10000 = 100.00%`), and assigns a canonical verdict (`AGREE`, `SPLIT`, or `DISAGREE`).
+- **Alle-AI Verify** asks several independent frontier models (currently Claude Sonnet 5.5, GPT-5.5 and Gemini 3.1 Pro, via the Alle-AI API) for a stance and confidence, calculates consensus in basis points (`0–10000`, where `10000 = 100.00%`), and assigns a verdict: `AGREE` (models support the claim), `DISAGREE` (models reject it) or `SPLIT` (no clear support or rejection, including when the models agree the claim cannot be determined). If fewer than two models return a usable answer, the call fails with HTTP 503 and nothing is attested.
 - **Privacy by Design (Hashes Only):** Raw prompts, proprietary strategies, user data, and model outputs **never** touch the blockchain. Only deterministic `keccak256` hashes (`claimHash` and `resultHash`), consensus scores, model count, and the attester's ERC-8004 / Self Agent ID are anchored in the [`VerificationRegistry.sol`](./contracts/VerificationRegistry.sol) smart contract on Celo.
 
 ---
@@ -28,18 +34,19 @@ When autonomous AI agents execute trades, summarize research, or call external A
 | **Agent Owner Wallet** | `0x0339DCD1Af5c464Ff25195f015Ee0DCA161eB74A` | [View on Celoscan](https://celoscan.io/address/0x0339DCD1Af5c464Ff25195f015Ee0DCA161eB74A) |
 | **Self Agent Signing Address** | `0x0Fa2A0B64Ea66Fe8153bAf1D88C3480aab55174D` | `isVerifiedAgent = true`, `isProofFresh = true` (Passport NFC ZK Proof) |
 
-### Celo Sepolia Testnet (Chain ID: `11142220`)
+### Celo Sepolia Testnet (Chain ID: `11142220`) — test evidence
+Attestations `#0`–`#5` used a deterministic test evaluator, not live models.
 | Component | Address / ID | Verification Proof |
 | :--- | :--- | :--- |
 | **`VerificationRegistry` Smart Contract** | `0x31c2f9f8527e556d25ac6fd40d760c147c4a0e16` | [Verified Source (`exact_match`) on Blockscout](https://celo-sepolia.blockscout.com/address/0x31c2f9f8527e556d25ac6fd40d760c147c4a0e16) · [Sepolia Celoscan](https://sepolia.celoscan.io/address/0x31c2f9f8527e556d25ac6fd40d760c147c4a0e16) |
 | **Canonical ERC-8004 Identity** | **Agent ID `#932`** (`0x8004A818BFB912233c491871b3d84c89A494BD9e`) | [Registration Tx `0x84c025e2...`](https://celo-sepolia.blockscout.com/tx/0x84c025e2c870d06d066c249d86679f3ed48142f6c4074ce07a3174ebf29006fb) · [Content-Addressed URI Tx `0x99bdec72...`](https://celo-sepolia.blockscout.com/tx/0x99bdec72223b5fe099c2c76ff870eb25e3de03c4b0b879a1f47b1fd40c15dfbc) |
-| **Celopedia & ERC-8021 Attribution Tag** | `alle_ai_verify` (`0x616c6c65...80218021`) | Installed in `.agents/skills/celopedia-skill` & `.claude/skills/celopedia-skill`; appended via `@celo/attribution-tags` |
-| **Attestation `#0` (`AGREE`, 97.15%)** | Alle-AI Multi-Model Fact Verification | [Tx `0x03691513...`](https://celo-sepolia.blockscout.com/tx/0x036915134faffe9793659c75252c8917722e79b979091a4975c40139b4d354a6) |
-| **Attestation `#1` (`AGREE`, 97.15%)** | Alle-Quant Autonomous Trade Journal & Risk Cap Audit | [Tx `0xc5d5aab1...`](https://celo-sepolia.blockscout.com/tx/0xc5d5aab1294481f883af91fb279a9fc35ecec112d0895f4ab72fae99f8d26a7b) |
-| **Attestation `#2` (`SPLIT`, 30.13%)** | Multi-Agent Divergent Signal Check | [Tx `0x9041fc4c...`](https://celo-sepolia.blockscout.com/tx/0x9041fc4c2d97c8d0c15227b29e85a0fa627885f1d336f9767949da513ea326f3) |
-| **Attestation `#3` (`DISAGREE`, 98.20%)** | Alle-Quant Risk Guardrail Rejection | [Tx `0x9cae91b9...`](https://celo-sepolia.blockscout.com/tx/0x9cae91b9df173ce18d266571dad1f486f6c565805e62b72a03a734081464919e) |
-| **Attestation `#4` (`AGREE`, 97.15%)** | End-to-End `POST /v1/verify` Live HTTP API Call | [Tx `0xa15ad9e9...`](https://celo-sepolia.blockscout.com/tx/0xa15ad9e9f52879e35ba1458a2ae6e778df8d7fbcbd51ac8ffd2410ce43f1ce6b) |
-| **Attestation `#5` (`AGREE`, 97.15%)** | Celopedia ERC-8021 Tagged Multi-Model Attestation | [Tx `0xfa124b60...`](https://celo-sepolia.blockscout.com/tx/0xfa124b60ea2e685b22a4ede37fa512a3aa7656d9299afcacc33a66daa402aa44) |
+| **ERC-8021 Attribution Tag** | `alle_ai_verify` (`0x616c6c65...80218021`) | Appended to every verification transaction via `@celo/attribution-tags` |
+| **Attestation `#0` (`AGREE`, 97.15%)** | Test: fact-check path | [Tx `0x03691513...`](https://celo-sepolia.blockscout.com/tx/0x036915134faffe9793659c75252c8917722e79b979091a4975c40139b4d354a6) |
+| **Attestation `#1` (`AGREE`, 97.15%)** | Test: structured journal payload | [Tx `0xc5d5aab1...`](https://celo-sepolia.blockscout.com/tx/0xc5d5aab1294481f883af91fb279a9fc35ecec112d0895f4ab72fae99f8d26a7b) |
+| **Attestation `#2` (`SPLIT`, 30.13%)** | Test: split path | [Tx `0x9041fc4c...`](https://celo-sepolia.blockscout.com/tx/0x9041fc4c2d97c8d0c15227b29e85a0fa627885f1d336f9767949da513ea326f3) |
+| **Attestation `#3` (`DISAGREE`, 98.20%)** | Test: rejection path | [Tx `0x9cae91b9...`](https://celo-sepolia.blockscout.com/tx/0x9cae91b9df173ce18d266571dad1f486f6c565805e62b72a03a734081464919e) |
+| **Attestation `#4` (`AGREE`, 97.15%)** | Test: end-to-end `POST /v1/verify` HTTP call | [Tx `0xa15ad9e9...`](https://celo-sepolia.blockscout.com/tx/0xa15ad9e9f52879e35ba1458a2ae6e778df8d7fbcbd51ac8ffd2410ce43f1ce6b) |
+| **Attestation `#5` (`AGREE`, 97.15%)** | Test: ERC-8021 tagged transaction | [Tx `0xfa124b60...`](https://celo-sepolia.blockscout.com/tx/0xfa124b60ea2e685b22a4ede37fa512a3aa7656d9299afcacc33a66daa402aa44) |
 
 ---
 
@@ -99,6 +106,7 @@ bash verify_evidence.sh
 ```bash
 npm start
 # Open http://localhost:3001 for the Proof Page Dashboard
+# Requires ALLE_AI_API_KEY in .env; without it /v1/verify returns 503.
 ```
 
 ---
@@ -110,7 +118,7 @@ Evaluates a claim or structured agent payload across multiple AI models, compute
 
 **Request:**
 ```bash
-curl -X POST http://localhost:3001/v1/verify \
+curl -X POST https://verify.alle-ai.com/v1/verify \
   -H "Content-Type: application/json" \
   -d '{
     "claim": {
@@ -122,13 +130,14 @@ curl -X POST http://localhost:3001/v1/verify \
       "rationale": "Multi-model breakout confirmation with strict 1.5% position cap."
     },
     "context": { "caller": "alle-quant" },
-    "models": ["claude-sonnet-4-5", "gpt-5-1", "gemini-2-5-pro"],
     "network": "sepolia",
     "anchorOnchain": true
   }'
 ```
 
-**Response:**
+The public endpoint is limited to 5 verifications per minute per caller and 200 per day. `models` is optional.
+
+**Response (shape; values illustrative):**
 ```json
 {
   "protocol": "alle-ai-verify-celo/v1",

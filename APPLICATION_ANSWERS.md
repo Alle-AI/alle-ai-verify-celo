@@ -1,133 +1,159 @@
-# Prezenti Frontier Pool — Application Answers (`APPLICATION_ANSWERS.md`)
+# Prezenti Frontier Pool — Application Answers
 
-Copy and paste each answer directly into the corresponding field at **[https://frontier.prezenti.xyz/](https://frontier.prezenti.xyz/)**.  
-Every figure, contract address, agent ID, and transaction link below has been verified against `EVIDENCE.md`.
+Form: <https://frontier.prezenti.xyz/>
 
----
-
-## 1. Basic Project & Identity Fields
-
-* **Product name:**  
-  `Alle-AI Verify`
-
-* **Team name:**  
-  `Alle-AI LTD`
-
-* **Website:**  
-  `https://alle-ai.com`
-
-* **X Handle:**  
-  `https://x.com/alle_ai`
-
-* **KarmaGAP profile:**  
-  `https://gap.karmahq.xyz` *(Note: Create your free project entry at gap.karmahq.xyz and paste the direct project URL here when submitting)*
-
-* **Github:**  
-  `https://github.com/Alle-AI/alle-ai-verify-celo`
-
-* **ERC-8004 registration:**  
-  `Celo Mainnet (Chain ID 42220, Self ERC-8004 Registry 0xaC3DF9ABf80d0F5c020C06B04Cced27763355944): Agent ID #202 — https://agent-api.self.xyz/api/cards/42220/202 (Tx: https://celoscan.io/tx/0x2ec593a6fecef15ecfedf9f85a8dea6c7c21ba9f9cbfa7a981e24407469a8ca9) | Celo Sepolia Canonical ERC-8004 Registry (0x8004A818BFB912233c491871b3d84c89A494BD9e): Agent ID #932 with content-addressed data: URI (Registration Tx: https://celo-sepolia.blockscout.com/tx/0x84c025e2c870d06d066c249d86679f3ed48142f6c4074ce07a3174ebf29006fb | URI Tx: https://celo-sepolia.blockscout.com/tx/0x99bdec72223b5fe099c2c76ff870eb25e3de03c4b0b879a1f47b1fd40c15dfbc)`
-
-* **Is your project fully open source:**  
-  `Yes` *(MIT License in the repository)*
-
-* **Deployed on Celo mainnet:**  
-  `On Celo mainnet`
-
-* **Self Agent ID:**  
-  `Yes — Registered and verified on Celo Mainnet (Chain ID 42220) as Self Agent ID #202 at 0xaC3DF9ABf80d0F5c020C06B04Cced27763355944, owned by our verifier agent wallet 0x0339DCD1Af5c464Ff25195f015Ee0DCA161eB74A (Mint Tx: https://celoscan.io/tx/0x2ec593a6fecef15ecfedf9f85a8dea6c7c21ba9f9cbfa7a981e24407469a8ca9 | NFT: https://celoscan.io/nft/0xaC3DF9ABf80d0F5c020C06B04Cced27763355944/202)`
+**Status: DRAFT v2 — not ready to submit.** Revised after Edidiong's review (1 Dec 2026).
+Every `[TODO: …]` must be replaced with a real link or number before submission. Nothing in
+this file may claim something that is not live and checkable. The open items are listed at
+the bottom.
 
 ---
 
-## 2. Long-Form Application Answers (Founder Voice, Prose Only)
+## 1. Short fields
+
+| Field | Answer |
+| :--- | :--- |
+| Product name | Alle-AI Verify |
+| Team name | Alle-AI LTD |
+| Website | https://alle-ai.com |
+| X handle | https://x.com/alle_ai |
+| KarmaGAP profile | `[TODO: real project URL from gap.karmahq.xyz]` |
+| GitHub | https://github.com/Alle-AI/alle-ai-verify-celo |
+| Fully open source | Yes (MIT) |
+| Deployed on Celo mainnet | `[TODO: tick "On Celo mainnet" only once the registry address below exists]` |
+| Tech category | AI |
+| Lead applicant (KYC) | Dickson Agyei |
+| Email | dickson@alle-ai.com |
+| Country of registration | United Kingdom (Alle-AI LTD) |
+| Logo | `public/logo.png` |
+| Grant L2 Delivery Address | `0x2eAC86dc25204f110e84f4729759E7Bb142961CF` `[TODO: Dickson to re-confirm this is the payout wallet]` |
+| Who have you worked with in Celo | None of the above |
+| Agree to policies | Yes |
+
+**ERC-8004 registration**
+
+> Celo mainnet, canonical ERC-8004 Identity Registry `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`: Agent ID `[TODO: #id]`, registration tx `[TODO: celoscan link]`.
+
+**Self Agent ID**
+
+> Yes. Self Agent ID #202 on Celo mainnet (`SelfAgentRegistry` `0xaC3DF9ABf80d0F5c020C06B04Cced27763355944`), owned by our verifier agent wallet `0x0339DCD1Af5c464Ff25195f015Ee0DCA161eB74A`. Mint tx: https://celoscan.io/tx/0x2ec593a6fecef15ecfedf9f85a8dea6c7c21ba9f9cbfa7a981e24407469a8ca9
+
+---
+
+## 2. Long-form answers
 
 ### Describe your project
-Alle-AI Verify is an open multi-model verification and consensus attestation layer for AI agents and applications on Celo. Since founding Alle-AI LTD in March 2023, our core product has been running multiple leading AI models side by side—across Claude, GPT, and Gemini—so users and developers can cross-check outputs rather than trusting a single model blindly. As autonomous agents begin executing financial decisions, API calls, and workflows on Celo, they face the exact same trust problem: a single model can hallucinate or misread a constraint, and an offchain log can be quietly edited after the fact.
 
-With Alle-AI Verify, any agent or application sends a claim, output, or decision rationale to our `/v1/verify` endpoint. Our service evaluates the payload across multiple independent frontier models, measures how strongly they agree in basis points from 0 to 10,000, and assigns a clear consensus verdict (`AGREE`, `SPLIT`, or `DISAGREE`). To protect user and agent privacy, we never write raw prompts, proprietary strategies, or model outputs to the blockchain. Instead, our human-verified Celo agent computes deterministic `keccak256` hashes of the canonical claim (`claimHash`) and the multi-model consensus bundle (`resultHash`) and anchors that receipt into our `VerificationRegistry` smart contract on Celo. Anyone—an auditing agent, a protocol, or an end user—can hash the original payload locally and verify on Celo that the exact claim was cross-checked by multiple models at that exact block timestamp, signed by our ERC-8004 and Self Agent ID (`#202`) verified agent.
+Alle-AI Verify is an open verification layer for AI agents on Celo. An agent sends a claim, an output, or the reasoning behind a decision to our `/v1/verify` endpoint. We put it in front of several independent frontier models, each of which returns a stance (support, uncertain, reject) and a confidence. We score how strongly they agree, from 0 to 10,000 basis points, and write a receipt to our `VerificationRegistry` contract on Celo.
 
----
+The receipt holds only hashes: a `keccak256` hash of the claim and a hash of the full multi-model result, plus the verdict, the agreement score, the number of models and our agent ID. No prompt, strategy or model output goes onchain. Anyone holding the original claim can hash it and confirm on Celo that it was cross-checked, by which agent, with what result, and when.
 
-### Infrastructure focus: explain why this is enabling infrastructure rather than a standalone end-user app
-A standalone application serves human end users inside its own walled interface; Alle-AI Verify is a headless protocol primitive that other agents, trading bots, and Celo dApps call programmatically before or after executing high-stakes actions. We expose a standard HTTP verification endpoint (`POST /v1/verify`), a deterministic local hashing endpoint (`POST /v1/hash`), an ERC-8004 registration manifest (`/agent.json`), a machine-readable A2A agent card (`/.well-known/agent-card.json`), and a public onchain smart contract (`VerificationRegistry`) with free view methods (`getLatestVerificationByClaim`, `getVerification`, `getRecentVerifications`) that any smart contract or offchain agent on Celo can query without permission.
+Running several models side by side is what Alle-AI has done since March 2023. Verify takes that product and gives agents a tamper-evident record of it.
 
-Any builder on Celo who needs output accountability—whether an autonomous DeFi agent checking that its risk parameters pass multi-model review, a research agent proving its summary was cross-checked across three independent LLMs, or a reputation indexer scoring agent reliability—can plug into Alle-AI Verify in a single request instead of building and paying for multiple vendor LLM integrations and custom attestation contracts themselves.
+We are requesting **15,000 USDm**. The breakdown is under "Additional information".
 
----
+### Infrastructure focus
+
+Alle-AI Verify has no end-user interface of its own. It is a service and a contract that other agents and apps call:
+
+- `POST /v1/verify` runs the multi-model check and anchors the receipt.
+- `POST /v1/hash` returns the canonical claim hash so a caller can check a receipt independently.
+- `VerificationRegistry` exposes free read methods (`getVerification`, `getLatestVerificationByClaim`, `getRecentVerifications`) that any contract or agent on Celo can call without permission.
+- An ERC-8004 registration file and an A2A agent card describe the service to other agents.
+
+A builder who needs an agent's output checked before a high-stakes action would otherwise have to integrate several model vendors and write their own attestation contract. With Verify it is one request.
 
 ### Verifiable onchain activity
-Our verifier agent identity is live and human-verified on Celo Mainnet (Chain ID 42220) as Self Agent ID `#202` on `SelfAgentRegistry` (`0xaC3DF9ABf80d0F5c020C06B04Cced27763355944`), minted in transaction `https://celoscan.io/tx/0x2ec593a6fecef15ecfedf9f85a8dea6c7c21ba9f9cbfa7a981e24407469a8ca9` (Block 82637919) and owned by our dedicated agent wallet `0x0339DCD1Af5c464Ff25195f015Ee0DCA161eB74A`, with its live ERC-8004 card served at `https://agent-api.self.xyz/api/cards/42220/202`.
 
-Our `VerificationRegistry` smart contract is deployed and source-verified (`exact_match` on Sourcify, Blockscout, and Celoscan) on Celo Sepolia (Chain ID 11142220) at `0x31c2f9f8527e556d25ac6fd40d760c147c4a0e16` (`https://celo-sepolia.blockscout.com/address/0x31c2f9f8527e556d25ac6fd40d760c147c4a0e16?tab=contract`), paired with canonical ERC-8004 Identity Registry registration `#932` (`https://celo-sepolia.blockscout.com/tx/0x84c025e2c870d06d066c249d86679f3ed48142f6c4074ce07a3174ebf29006fb`), upgraded to a content-addressed `data:application/json;base64,...` URI (`https://celo-sepolia.blockscout.com/tx/0x99bdec72223b5fe099c2c76ff870eb25e3de03c4b0b879a1f47b1fd40c15dfbc`) per Celopedia's 8004scan compliance checklist, and linked onchain (`https://celo-sepolia.blockscout.com/tx/0x7668d08b17b66f0d863600acc5347f9a67fa5281d1565a0a268acd2139075b2c`). Every transaction our service submits is tagged with Celo's ERC-8021 attribution suffix (`@celo/attribution-tags`, code `alle_ai_verify`). We have anchored 6 verifiable hash-only multi-model attestations covering `AGREE`, `SPLIT`, and `DISAGREE` verdicts across general claims and Alle-Quant pre-trade risk journals: Attestation `#0` (`https://celo-sepolia.blockscout.com/tx/0x036915134faffe9793659c75252c8917722e79b979091a4975c40139b4d354a6`), Attestation `#1` (`https://celo-sepolia.blockscout.com/tx/0xc5d5aab1294481f883af91fb279a9fc35ecec112d0895f4ab72fae99f8d26a7b`), Attestation `#2` (`https://celo-sepolia.blockscout.com/tx/0x9041fc4c2d97c8d0c15227b29e85a0fa627885f1d336f9767949da513ea326f3`), Attestation `#3` (`https://celo-sepolia.blockscout.com/tx/0x9cae91b9df173ce18d266571dad1f486f6c565805e62b72a03a734081464919e`), live E2E API Attestation `#4` (`https://celo-sepolia.blockscout.com/tx/0xa15ad9e9f52879e35ba1458a2ae6e778df8d7fbcbd51ac8ffd2410ce43f1ce6b`), and ERC-8021-tagged Attestation `#5` (`https://celo-sepolia.blockscout.com/tx/0xfa124b60ea2e685b22a4ede37fa512a3aa7656d9299afcacc33a66daa402aa44`). Full Mainnet deployment of `VerificationRegistry` is scripted and ready via `npm run deploy:mainnet`.
+**Celo mainnet**
 
----
+- `VerificationRegistry`, source-verified: `[TODO: celoscan address link]`
+- `[TODO: N]` ERC-8021-tagged attestations (attribution code `alle_ai_verify`), each produced by live model calls: `[TODO: tx links, noting which came from Alle-Quant]`
+- Canonical ERC-8004 registration: `[TODO: tx link]`
+- Self Agent ID #202: https://celoscan.io/tx/0x2ec593a6fecef15ecfedf9f85a8dea6c7c21ba9f9cbfa7a981e24407469a8ca9
 
-### Please include a demo, if possible
-`https://github.com/Alle-AI/alle-ai-verify-celo` *(Includes the interactive Proof Page Dashboard, `npm run verify:evidence` one-command verifier, and E2E verification script; paste your recorded Loom/YouTube video URL here as well)*
+**Earlier test evidence (Celo Sepolia, not mainnet usage)**
 
----
+Before mainnet we proved the contract and anchoring flow on Celo Sepolia: `VerificationRegistry` at `0x31c2f9f8527e556d25ac6fd40d760c147c4a0e16` (source-verified), ERC-8004 registration #932, and 6 attestations. Those 6 used a deterministic test evaluator to exercise each verdict path, not live model calls, so we count them as tests of the plumbing only.
+https://celo-sepolia.blockscout.com/address/0x31c2f9f8527e556d25ac6fd40d760c147c4a0e16
+
+We are early. The mainnet numbers above are small and we would rather show them as they are.
+
+### Demo
+
+- Hosted proof page and API: https://verify.alle-ai.com (currently pointed at Celo Sepolia; `[TODO: switch to mainnet before submitting]`)
+- Walkthrough video: `[TODO: Loom/YouTube link]`
+- Source: https://github.com/Alle-AI/alle-ai-verify-celo
 
 ### How do you plan on getting agents to use your product, and what does the activation path look like for the first 10 to 100 users?
-We do not have to wait for cold external adoption to generate our initial usage because we control both sides of the first activation loop. Agent #1 is our own autonomous AI trading copilot, Alle-Quant, which launched its closed beta of 200 users in May 2026, converted its first paying subscriber on October 29, 2026, and attracts roughly 300 weekly visitors. Every time an Alle-Quant agent instance runs in continuous Insomnia Mode and logs a trade decision rationale or pre-trade risk check, it routes the journal entry through Alle-AI Verify so the multi-model consensus score and `keccak256` receipt are anchored on Celo.
 
-From there, the path from the first 10 to 100 agents and developer integrations comes from three concrete funnels we already operate. First, we are exposing Celo receipt anchoring directly inside the existing Alle-AI developer platform and API workbench, which already has over 35,000 registered users and 30,000+ API installs. By making `"anchor_on_celo": true` a simple toggle on multi-model comparison calls, existing Alle-AI API developers can anchor verification receipts on Celo with zero blockchain setup. Second, we are publishing lightweight open-source verification wrappers in JavaScript/TypeScript, Python, and PHP—following the exact playbook we used when I built and released the first open-source PHP library for Anthropic's Claude API (`github.com/Alle-AI/anthropic-api-php`). Third, by listing our verifier in Celo's ERC-8004 Identity Registry and Self Agent Registry with a standard A2A agent card and MCP tool definition, any autonomous Celo agent querying the registry for `"verification"` or `"validation"` can discover and call `/v1/verify` automatically.
+The first user is our own agent. Alle-Quant, our AI trading copilot, opened a 200-user closed beta in May 2026 and converted its first paying subscriber on 29 October 2026. `[TODO: state truthfully — either "Alle-Quant now sends its pre-trade risk checks through Verify; see the mainnet attestations above" or "We are wiring Alle-Quant's pre-trade risk checks into Verify as the first integration."]`
 
----
+From there, three steps take us to the first 10 and then 100:
 
-### What is your distribution strategy, and what examples can you point to from this project or prior work where you have actually done it?
-Our distribution strategy is developer-first open-source tooling combined with agent-to-agent protocol discovery (ERC-8004 + A2A + MCP), backed by a proven track record of shipping developer libraries that get real organic adoption. When Anthropic first released the Claude API, there was no official PHP SDK; I built and open-sourced the very first PHP library for Claude (`github.com/Alle-AI/anthropic-api-php`), which became a go-to integration path for PHP developers building with Claude and helped drive over 30,000+ API library installs and 35,000+ users to Alle-AI without paid enterprise sales. We also proved we can distribute institutional software on the ground in Ghana, rolling out platform-wide deployments at Spiritan University, reaching hundreds of Ghanaian schools through COPSIG via Alle-SMP, and delivering an appraisal system for the Ghana TVET Service.
+1. **Alle-AI's existing developers.** The Alle-AI API has 30,000+ installs. We will add an `anchor_on_celo` option to multi-model calls, so a developer already using us can get a Celo receipt without touching a wallet. This is not built yet; it is part of milestone 2.
+2. **SDKs.** TypeScript and Python packages that wrap `/v1/verify` in one function call, plus an MCP server so agent frameworks can call it as a tool. Milestone 2.
+3. **Direct outreach to Celo agent builders.** We have no external Celo integrations today. `[TODO: name anyone who has asked to try it; if nobody, keep the previous sentence.]` In the first 30 days after mainnet launch we will contact the teams already building agent infrastructure on Celo, starting with the other Frontier projects listed on prezenti.xyz (AbaPay Rails, vet402, Altana), agents registered in Celo's ERC-8004 registry, and builders in the Celo and Self developer channels, and offer each a free integration done with them. Target: 5 external teams with a working call by the end of month 2.
 
-For agent-to-agent propagation on Celo specifically, agents cannot adopt a tool they cannot parse programmatically. That is why we built machine-readable discovery into the core of Alle-AI Verify from day one: our service publishes both an ERC-8004 registration manifest (`/agent.json`) and an A2A agent card (`/.well-known/agent-card.json`), and is registered on Celo Mainnet under Self Agent ID `#202` (`https://agent-api.self.xyz/api/cards/42220/202`). When one agent anchors a verification receipt on Celo and includes the `attestationId` and `claimHash` in its payload to a downstream agent, that second agent queries our `VerificationRegistry` contract on Celo to verify the receipt—discovering our `attesterAgentId` directly from the onchain `Attested` event and propagating usage organically across connected agents.
+### What is your distribution strategy, and what examples can you point to where you have actually done it?
 
----
+Our strategy is open-source developer tooling first, then agent-to-agent discovery.
 
-### Who have you worked with before in the Celo ecosystem?
-`None of the above` *(Tick ONLY "None of the above" on the form)*
+We have done the first part before. When Anthropic released the Claude API there was no PHP SDK, so I wrote and open-sourced one (`github.com/Alle-AI/anthropic-api-php`). It became a common way for PHP developers to reach Claude and brought developers to Alle-AI with no paid sales. Alle-AI has since grown to 35,000+ users and 30,000+ API installs. We have also sold and deployed software to institutions in Ghana: Spiritan University, schools reached through COPSIG with Alle-SMP, and an appraisal system for the Ghana TVET Service. None of that is Celo traction, and we are not presenting it as such. It is evidence that we can get developers to adopt a library.
 
----
+For agents, the bottleneck you describe is real: an agent cannot use what it cannot find and parse. Verify is registered under Self Agent ID #202 and publishes an ERC-8004 registration file and an A2A agent card. Receipts also spread the service on their own. When agent A passes a result to agent B along with an attestation ID, B has to read our contract to check it, and the `Attested` event tells B which agent produced it and where to call it.
 
 ### Clear contribution to the ecosystem
-Celo is rapidly becoming the home for mobile-first and stablecoin-native AI agents via ERC-8004, Self Agent ID, x402, and the Celo Agent Visa program, but identity alone only proves *who* an agent is—it does not prove whether an agent's output is trustworthy or whether its offchain reasoning log was altered after an incident. Alle-AI Verify fills that exact gap in Celo's agent stack by providing a live, open-source multi-model consensus and output attestation layer.
 
-Every verification call routed through Alle-AI Verify produces a real, ERC-8021-attributed onchain transaction on Celo (`@celo/attribution-tags`, code `alle_ai_verify`), links directly to Celo's ERC-8004 and Self Agent ID standards, and gives Celo agent builders a plug-and-play way to verify high-stakes outputs across Claude, GPT, and Gemini without building bespoke multi-LLM consensus pipelines. As we enable stablecoin micropayments via Celo's hosted x402 facilitator (`USDC`, `USDT`, `USAT` via EIP-3009 and `cNGN` / Ripio `wFIAT` via Permit2, alongside direct EIP-2612 `permit` settlement for Mento `USDm`) and ERC-8004 Validation Registry hooks in our grant milestones, Alle-AI Verify will generate sustained daily verification transactions and stablecoin settlement volume on Celo.
+ERC-8004 and Self Agent ID tell you who an agent is. They do not tell you whether what it just said is sound, or whether its reasoning log was edited after something went wrong. Verify adds that piece: a second opinion from several independent models, with a record on Celo that cannot be changed afterwards.
 
----
+For Celo this means every verification is a mainnet transaction carrying an ERC-8021 attribution tag, tied to the agent identity standards Celo already backs. Once pay-per-verification over x402 is live (milestone 2), each call also settles a stablecoin micropayment on Celo.
 
 ### Technical credibility
-Alle-AI LTD is a two-person technical founding team that has worked together continuously since March 2023 and ships production AI and financial systems end-to-end. I am Dickson Agyei (CEO and co-founder); I graduated First Class in BSc Petroleum Engineering from KNUST in Kumasi, Ghana, taught myself software engineering, built the first open-source PHP library for Anthropic's Claude API (`github.com/Alle-AI/anthropic-api-php`), architected Alle-AI's multi-model orchestration engine (35,000+ users, 30,000+ API installs, $9,000+ in live Stripe subscription revenue), and write most of the core backend and autonomous execution code for Alle-Quant. My co-founder Clinton is a full-stack engineer who leads our frontend interfaces and developer workbench.
 
-Our technical approach for Alle-AI Verify is purposefully pragmatic, privacy-preserving, and aligned with Celo's official **Celopedia** knowledge skill (`celo-org/celopedia-skills`, installed directly in our repository under `.agents/skills/celopedia-skill` and `.claude/skills/celopedia-skill`). Rather than attempting expensive or slow onchain LLM inference, we keep multi-model execution offchain where frontier models (Claude, GPT, Gemini) can be queried in parallel in under two seconds, canonicalize the JSON input and consensus breakdown, and write only fixed-size `bytes32` `keccak256` hashes, basis-point agreement scores (`uint16`), and model counts (`uint8`) to a lean OpenZeppelin-based Solidity contract on Celo. Following Celopedia's ERC-8004 and ERC-8021 engineering specifications, our agent registration uses content-addressed `data:application/json;base64,...` metadata with the versioned `#registration-v1` `services` schema so `8004scan` validators pass with zero mutability warnings, and every verification transaction appends an ERC-8021 attribution suffix (`0x8021...8021`) so Celo's attribution indexers can track our onchain impact natively.
+Alle-AI LTD is two technical founders who have worked together since March 2023. I am Dickson Agyei, CEO. I hold a first-class BSc in Petroleum Engineering from KNUST, taught myself software engineering, wrote the first open-source PHP library for the Claude API, and built Alle-AI's multi-model engine, which has 35,000+ users, 30,000+ API installs and $9,000+ in Stripe subscription revenue. I also write most of Alle-Quant's backend. My co-founder Clinton is a full-stack engineer who leads our frontend and developer workbench.
+
+Design choices in Verify:
+
+- Model calls stay offchain, where three frontier models can be queried in parallel. Only fixed-size hashes and small integers go onchain, so a receipt costs well under a cent.
+- The service refuses to attest if fewer than two models return a usable verdict. It never substitutes a default.
+- The contract separates the owner from the attester wallet, so a compromised hot key can be rotated without redeploying.
+- The contract has a unit-test suite and has had an internal adversarial review. It has not had an external audit, and it does not hold funds.
+
+Known limit: receipts are signed by a single attester, us. A caller is trusting that we ran the models we say we ran. The result hash commits to each model's output so we can be challenged, and multi-attester support is on the roadmap after this grant.
+
+### Additional information
+
+**Ask and use of funds: 15,000 USDm over 4 months**
+
+| When | Deliverable | Amount |
+| :--- | :--- | :--- |
+| On contract (20%) | Mainnet hardening: hosted service with monitoring, rate limiting, public docs | 3,000 |
+| Months 2–3 | TypeScript and Python SDKs, MCP server, x402 pay-per-verification | 7,000 |
+| Month 4 | External integrations and 1,000 attributed mainnet receipts | 5,000 |
+
+**Milestones (each with public proof)**
+
+1. **SDKs published.** `@alle-ai/verify-celo` on npm and a Python package on PyPI, plus a hosted MCP server. Proof: package pages and a public example repo.
+2. **x402 payments live.** An external agent can pay per verification in a Celo stablecoin. Proof: mainnet settlement transactions.
+3. **1,000 mainnet receipts.** At least 1,000 ERC-8021-tagged receipts in `VerificationRegistry`, each from live model calls. Proof: `totalVerifications()` on Celoscan and a public dashboard.
+4. **5 external callers.** At least 5 Celo agents or builders outside Alle-AI calling `/v1/verify`. Proof: named integrations on the dashboard, with their consent.
+
+**Background**
+
+In July 2024 Alle-AI received a grant via ICP Hub Ghana to prototype blockchain-based AI output tracking. Verify is the continuation of that work, rebuilt around Celo's agent standards.
+
+Recognition: Forbes Africa 30 Under 30, Class of 2026 `[TODO: correct profile URL — the old one misspelled the surname as "Ayei"]`; NVIDIA Inception; UNICEF Startup Lab (2024); Venturecake Accelerator (2025); winner, Lablab.ai Build Your AI Startup hackathon.
 
 ---
 
-### Additional information you consider relevant
-In July 2024, Alle-AI received a grant from the Internet Computer Protocol (via ICP Ghana / ICP.Hub Sahara, reported by the Business & Financial Times) to build a blockchain-based transparent AI-tracking prototype. Alle-AI Verify on Celo is the mature, EVM-native evolution of that vision, purpose-built around Celo's ERC-8004, ERC-8021, Self Protocol Agent ID (`#202`), and Celopedia agent standards—already satisfying the human-verification prerequisite for the Celo Agent Visa Work tier.
+## 3. Open items before submission
 
-Recognition and backing for our team and execution include: Forbes Africa 30 Under 30 Class of 2026 (`forbesafrica.com/under-30/2026/dickson_Ayei`), NVIDIA Inception member, UNICEF Startup Lab (2024 cohort), Venturecake Accelerator (2025), winner of the Lablab.ai Build Your AI Startup hackathon with Alle-AI, and non-dilutive cloud credits across Google Cloud, AWS, and Microsoft Azure.
-
-With a Frontier grant, our 4-month delivery milestones are concrete and independently verifiable on Celo: (1) deploy `VerificationRegistry` and canonical ERC-8004 registration on Celo Mainnet alongside our already-live Mainnet Self Agent ID `#202`; (2) ship open-source npm (`@alle-ai/verify-celo`) and Python SDKs plus a hosted MCP server and Celo x402 facilitator (`@x402/express`, `USDC`/`USDT`/`USAT`/`cNGN` + Mento `USDm`) pay-per-verification support; and (3) anchor at least 1,000 genuine ERC-8021-attributed multi-model verification receipts on Celo Mainnet across Alle-Quant and external Celo agents, qualifying Alle-AI Verify for the Celo Agent Visa Work tier.
-
----
-
-## 3. Required Information for Grant Delivery
-
-* **Grant Policies and onboarding: Do you agree to the policies?**  
-  `Yes`
-
-* **Name of lead applicant (for KYC):**  
-  `Dickson Agyei`
-
-* **Email of lead applicant:**  
-  `dickson@alle-ai.com`
-
-* **Country company is registered (for KYC & contract):**  
-  `United Kingdom (Alle-AI LTD)`
-
-* **Tech category:**  
-  `AI`
-
-* **Your logo:**  
-  `public/logo.png` *(Official Alle-AI logo saved in `public/logo.png` and `public/logo-transparent.png`)*
-
-* **Grant L2 Delivery Address:**  
-  `0x2eAC86dc25204f110e84f4729759E7Bb142961CF`
+1. Confirm with Prezenti (Discord) that Frontier is still open; they said on 28 Nov that most of the pool is allocated.
+2. Set `ALLE_AI_API_KEY` in `.env` and confirm the three default model IDs are valid on the Alle-AI API.
+3. Fund the deployer and agent wallets with CELO; deploy and source-verify `VerificationRegistry` on mainnet; register in the canonical ERC-8004 registry.
+4. Host the service at a public URL and point `public/agent.json` and the agent card at it.
+5. Run genuine mainnet attestations with live models, ideally from Alle-Quant.
+6. Create the Karma GAP project; record the demo video; fix the Forbes link; re-confirm the payout address.
+7. Fill every `[TODO]` above, then regenerate the PDF (the committed PDF is the old draft).
+8. Send the revised draft to Edidiong for a second pass.

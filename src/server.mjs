@@ -50,6 +50,7 @@ const AGENT_CARD_PATH = path.join(ROOT, "public", ".well-known", "agent-card.jso
 
 export function createApp() {
   const app = express();
+  app.set("trust proxy", Number(process.env.TRUST_PROXY_HOPS || 0));
   app.use(cors());
   app.use(express.json({ limit: "256kb" }));
 
@@ -144,13 +145,42 @@ export function createApp() {
     }
   });
 
+  // Each /v1/verify call spends model credits and (when anchoring) gas, so a public deployment
+  // is capped per caller IP per minute and globally per UTC day. In-memory: single instance only.
+  const ratePerMin = Number(process.env.VERIFY_RATE_PER_MIN || 5);
+  const dailyCap = Number(process.env.VERIFY_DAILY_CAP || 200);
+  const perIp = new Map();
+  let day = "";
+  let dayCount = 0;
+  function verifyLimiter(req, res, next) {
+    const now = Date.now();
+    const today = new Date(now).toISOString().slice(0, 10);
+    if (today !== day) {
+      day = today;
+      dayCount = 0;
+    }
+    if (dayCount >= dailyCap) {
+      return res.status(429).json({ error: "Daily verification cap reached. Try again tomorrow (UTC)." });
+    }
+    const recent = (perIp.get(req.ip) || []).filter((t) => now - t < 60_000);
+    if (recent.length >= ratePerMin) {
+      res.set("Retry-After", "60");
+      return res.status(429).json({ error: `Rate limit: ${ratePerMin} verifications per minute.` });
+    }
+    recent.push(now);
+    perIp.set(req.ip, recent);
+    if (perIp.size > 10_000) perIp.clear();
+    dayCount++;
+    next();
+  }
+
   // 4. Primary Verification Endpoint: POST /v1/verify
-  app.post("/v1/verify", async (req, res) => {
+  app.post("/v1/verify", verifyLimiter, async (req, res) => {
     try {
       const {
         claim,
         context = {},
-        models = ["claude-sonnet-4-5", "gpt-5-1", "gemini-2-5-pro"],
+        models,
         network,
         anchorOnchain = true,
       } = req.body || {};
@@ -159,7 +189,11 @@ export function createApp() {
         return res.status(400).json({ error: "Missing `claim` field in request body." });
       }
 
-      const evalResult = await evaluateClaimMultiModel({ claim, context, models });
+      const evalResult = await evaluateClaimMultiModel({
+        claim,
+        context,
+        ...(Array.isArray(models) && models.length ? { models } : {}),
+      });
       const ctx = getNetworkContext(network);
 
       let onchainReceipt = null;
@@ -242,9 +276,13 @@ export function createApp() {
         agreementPct: `${(evalResult.agreementBps / 100).toFixed(2)}%`,
         modelCount: evalResult.modelCount,
         models: evalResult.models,
+        failedModels: evalResult.failedModels,
         onchain: onchainReceipt,
       });
     } catch (err) {
+      if (err.code === "MODELS_UNAVAILABLE") {
+        return res.status(503).json({ error: err.message, code: err.code });
+      }
       return res.status(500).json({ error: err.message });
     }
   });

@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+.self
+.git
+node_modules
+artifacts
+*.pdf

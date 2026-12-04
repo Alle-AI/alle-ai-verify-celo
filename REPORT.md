@@ -1,5 +1,10 @@
 # Handoff Report (`REPORT.md`)
 
+> **Superseded (3 Dec 2026).** This report was written on 13 Nov 2026 and overstates the project's state.
+> In particular: the Sepolia attestations were produced by a deterministic test evaluator, not by
+> `claude-sonnet-4-5`, `gpt-5-1` and `gemini-2-5-pro`; `VerificationRegistry` is not on Celo mainnet;
+> and the timing figure does not include model calls. See `README.md` and `EVIDENCE.md` for the current state.
+
 **Project:** Alle-AI Verify on Celo  
 **Applicant Entity:** Alle-AI LTD (United Kingdom)  
 **Lead Applicant:** Dickson Agyei (CEO & Co-Founder)  

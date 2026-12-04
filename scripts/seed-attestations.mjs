@@ -54,7 +54,7 @@ const VERIFICATION_PAYLOADS = [
     context: {
       caller: "alle-ai-platform",
       category: "ecosystem-fact-verification",
-      modelsRequested: ["claude-sonnet-4-5", "gpt-5-1", "gemini-2-5-pro"],
+      modelsRequested: ["claude-sonnet-5-5", "gpt-5-5", "gemini-3-1-pro"],
     },
   },
   {
@@ -75,7 +75,7 @@ const VERIFICATION_PAYLOADS = [
     context: {
       caller: "alle-quant-copilot",
       category: "autonomous-agent-journal",
-      modelsRequested: ["claude-sonnet-4-5", "gpt-5-1", "gemini-2-5-pro"],
+      modelsRequested: ["claude-sonnet-5-5", "gpt-5-5", "gemini-3-1-pro"],
     },
   },
   {
@@ -85,7 +85,7 @@ const VERIFICATION_PAYLOADS = [
     context: {
       caller: "alle-ai-verifier",
       category: "uncertainty-detection",
-      modelsRequested: ["claude-sonnet-4-5", "gpt-5-1", "gemini-2-5-pro"],
+      modelsRequested: ["claude-sonnet-5-5", "gpt-5-5", "gemini-3-1-pro"],
     },
   },
   {
@@ -98,7 +98,7 @@ const VERIFICATION_PAYLOADS = [
     context: {
       caller: "alle-quant-copilot",
       category: "risk-rejection-audit",
-      modelsRequested: ["claude-sonnet-4-5", "gpt-5-1", "gemini-2-5-pro"],
+      modelsRequested: ["claude-sonnet-5-5", "gpt-5-5", "gemini-3-1-pro"],
     },
   },
 ];

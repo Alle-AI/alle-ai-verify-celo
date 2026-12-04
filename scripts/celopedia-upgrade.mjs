@@ -114,7 +114,7 @@ async function main() {
       celopediaSkill: "celo-org/celopedia-skills",
       erc8021Code: ATTRIBUTION_CODE,
     },
-    models: ["claude-sonnet-4-5", "gpt-5-1", "gemini-2-5-pro"],
+    models: ["claude-sonnet-5-5", "gpt-5-5", "gemini-3-1-pro"],
   });
 
   const recordCallData = encodeFunctionData({
