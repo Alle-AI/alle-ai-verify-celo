@@ -2,7 +2,7 @@
 
 Form: <https://frontier.prezenti.xyz/>
 
-**Status: DRAFT v3 (4 Dec 2026) — mainnet is live; all fields filled, ready for second review.** Revised after Edidiong's review (1 Dec 2026).
+**Status: SUBMITTED to the Frontier Pool on 5 Dec 2026.** Revised after Edidiong's review (1 Dec 2026).
 Nothing in this file may claim something that is not live and checkable.
 
 ---
@@ -154,4 +154,4 @@ Recognition: Forbes Africa 30 Under 30, Class of 2026 (https://www.forbesafrica.
 
 Done on 4 Dec 2026: real-model engine, hosted service at https://verify.alle-ai.com, mainnet deploy and source verification, ERC-8004 registration #10244, six real-model mainnet attestations, Karma GAP profile live, payout address confirmed (Dickson's MetaMask, Account 1).
 
-Remaining: Edidiong's second pass, then submit at https://frontier.prezenti.xyz/. A demo video is optional (script in `DEMO_SCRIPT.md`).
+Submitted on 5 Dec 2026 at https://frontier.prezenti.xyz/. Next: connect Alle-Quant, grow mainnet receipts, post progress as Karma GAP updates.
