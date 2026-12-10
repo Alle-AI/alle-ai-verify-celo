@@ -16,6 +16,7 @@
  * - `GET  /`                        : Public read-only Proof Page Dashboard with interactive receipt verifier & Celoscan links.
  */
 
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import express from "express";
@@ -162,13 +163,24 @@ export function createApp() {
     if (dayCount >= dailyCap) {
       return res.status(429).json({ error: "Daily verification cap reached. Try again tomorrow (UTC)." });
     }
-    const recent = (perIp.get(req.ip) || []).filter((t) => now - t < 60_000);
-    if (recent.length >= ratePerMin) {
+    // A known partner server (the Alle-AI API) sends X-Verify-Key. Many of its users share one IP,
+    // so it gets its own per-minute allowance. The daily cap still applies to everyone.
+    const partnerKey = process.env.VERIFY_PARTNER_KEY;
+    const sentKey = req.get("x-verify-key");
+    const isPartner =
+      Boolean(partnerKey) &&
+      typeof sentKey === "string" &&
+      sentKey.length === partnerKey.length &&
+      crypto.timingSafeEqual(Buffer.from(sentKey), Buffer.from(partnerKey));
+    const bucket = isPartner ? "partner" : req.ip;
+    const limit = isPartner ? Number(process.env.VERIFY_PARTNER_RATE_PER_MIN || 30) : ratePerMin;
+    const recent = (perIp.get(bucket) || []).filter((t) => now - t < 60_000);
+    if (recent.length >= limit) {
       res.set("Retry-After", "60");
-      return res.status(429).json({ error: `Rate limit: ${ratePerMin} verifications per minute.` });
+      return res.status(429).json({ error: `Rate limit: ${limit} verifications per minute.` });
     }
     recent.push(now);
-    perIp.set(req.ip, recent);
+    perIp.set(bucket, recent);
     if (perIp.size > 10_000) perIp.clear();
     dayCount++;
     next();

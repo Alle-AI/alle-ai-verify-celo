@@ -54,6 +54,37 @@ describe("Alle-AI Verify HTTP API & Agent Manifests", () => {
 
   });
 
+  it("POST /v1/verify gives a partner key its own allowance, and a wrong key none", async () => {
+    const savedKey = process.env.ALLE_AI_API_KEY;
+    delete process.env.ALLE_AI_API_KEY;
+    process.env.VERIFY_RATE_PER_MIN = "1";
+    process.env.VERIFY_PARTNER_KEY = "partner-secret";
+    process.env.VERIFY_PARTNER_RATE_PER_MIN = "3";
+    const limited = createApp().listen(0);
+    delete process.env.VERIFY_RATE_PER_MIN;
+    try {
+      const url = `http://127.0.0.1:${limited.address().port}/v1/verify`;
+      const post = (key) =>
+        fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...(key ? { "X-Verify-Key": key } : {}) },
+          body: JSON.stringify({ claim: "x", anchorOnchain: false }),
+        }).then((r) => r.status);
+      // Anonymous caller: 1 a minute.
+      assert.deepEqual([await post(), await post()], [503, 429]);
+      // A wrong key is treated as anonymous (same IP, already used up).
+      assert.equal(await post("wrong-secret!!"), 429);
+      // The partner key has its own bucket of 3.
+      const k = "partner-secret";
+      assert.deepEqual([await post(k), await post(k), await post(k), await post(k)], [503, 503, 503, 429]);
+    } finally {
+      await new Promise((resolve) => limited.close(resolve));
+      delete process.env.VERIFY_PARTNER_KEY;
+      delete process.env.VERIFY_PARTNER_RATE_PER_MIN;
+      if (savedKey !== undefined) process.env.ALLE_AI_API_KEY = savedKey;
+    }
+  });
+
   it("POST /v1/verify rate-limits a caller with 429", async () => {
     const savedKey = process.env.ALLE_AI_API_KEY;
     delete process.env.ALLE_AI_API_KEY;
