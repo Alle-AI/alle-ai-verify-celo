@@ -14,9 +14,11 @@
  *    - `modelCount`: integer `>= 2`
  *    - `resultHash`: `keccak256` hash (`bytes32`) of the canonical multi-model evaluation report.
  * 4. Guarantees strict privacy: raw text NEVER leaves into the onchain write payload.
+ * 5. Builds and checks the EIP-712 `VerificationRequest` a caller signs so that
+ *    `VerificationRegistryV2` can prove onchain who asked for a verification.
  */
 
-import { keccak256, toBytes } from "viem";
+import { isAddress, isHex, getAddress, keccak256, recoverTypedDataAddress, toBytes } from "viem";
 
 export const VERDICT_ENUM = {
   AGREE: 0,
@@ -48,6 +50,146 @@ export function canonicalJson(value) {
 export function computeKeccak256Hash(input) {
   const normalized = typeof input === "string" ? input.trim() : canonicalJson(input);
   return keccak256(toBytes(normalized));
+}
+
+/**
+ * The `claimHash` for a claim and its context, exactly as `evaluateClaimMultiModel` and
+ * `POST /v1/hash` compute it. This is the hash a requester signs.
+ */
+export function computeClaimHash(claim, context = {}) {
+  const canonicalClaimPayload =
+    typeof claim === "string" ? { claim: claim.trim(), context } : { claim, context };
+  return computeKeccak256Hash(canonicalClaimPayload);
+}
+
+// =========================================================================
+// Requester-signed requests (EIP-712, checked onchain by VerificationRegistryV2)
+// =========================================================================
+
+export const EIP712_DOMAIN_NAME = "Alle-AI Verify";
+export const EIP712_DOMAIN_VERSION = "2";
+
+export const VERIFICATION_REQUEST_TYPES = {
+  VerificationRequest: [
+    { name: "claimHash", type: "bytes32" },
+    { name: "requester", type: "address" },
+    { name: "requesterAgentId", type: "uint256" },
+    { name: "nonce", type: "uint256" },
+    { name: "deadline", type: "uint256" },
+  ],
+};
+
+export class InvalidRequestError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "InvalidRequestError";
+    this.code = "INVALID_SIGNED_REQUEST";
+  }
+}
+
+const MAX_UINT256 = 2n ** 256n - 1n;
+
+function parseUint256(value, field) {
+  const isDecimal =
+    (typeof value === "string" && /^[0-9]{1,78}$/.test(value)) ||
+    (typeof value === "number" && Number.isSafeInteger(value) && value >= 0);
+  const isHexQuantity = typeof value === "string" && /^0x[0-9a-fA-F]{1,64}$/.test(value);
+  if (!isDecimal && !isHexQuantity) {
+    throw new InvalidRequestError(
+      `\`${field}\` must be a non-negative integer (send large values as a decimal string).`
+    );
+  }
+  const parsed = BigInt(value);
+  if (parsed > MAX_UINT256) throw new InvalidRequestError(`\`${field}\` does not fit in uint256.`);
+  return parsed;
+}
+
+/**
+ * Validate the requester fields of a request body and return them in contract form (bigints,
+ * checksummed address). Throws `InvalidRequestError` with a caller-facing message.
+ * `requesterAgentId` defaults to 0 (no ERC-8004 agent identity claimed).
+ */
+export function parseVerificationRequestFields({ requester, requesterAgentId = 0, nonce, deadline }) {
+  if (typeof requester !== "string" || !isAddress(requester, { strict: false })) {
+    throw new InvalidRequestError("`requester` must be a 20-byte hex address.");
+  }
+  if (/^0x0{40}$/.test(requester)) {
+    throw new InvalidRequestError("`requester` must not be the zero address.");
+  }
+  return {
+    requester: getAddress(requester),
+    requesterAgentId: parseUint256(requesterAgentId, "requesterAgentId"),
+    nonce: parseUint256(nonce, "nonce"),
+    deadline: parseUint256(deadline, "deadline"),
+  };
+}
+
+/**
+ * The exact EIP-712 typed data a requester signs. `request` holds bigints
+ * (`{ claimHash, requester, requesterAgentId, nonce, deadline }`).
+ */
+export function buildVerificationRequestTypedData({ chainId, verifyingContract, request }) {
+  return {
+    domain: {
+      name: EIP712_DOMAIN_NAME,
+      version: EIP712_DOMAIN_VERSION,
+      chainId,
+      verifyingContract: getAddress(verifyingContract),
+    },
+    types: VERIFICATION_REQUEST_TYPES,
+    primaryType: "VerificationRequest",
+    message: {
+      claimHash: request.claimHash,
+      requester: request.requester,
+      requesterAgentId: request.requesterAgentId,
+      nonce: request.nonce,
+      deadline: request.deadline,
+    },
+  };
+}
+
+/** Same typed data with uint256 values as decimal strings, safe to send as JSON. */
+export function typedDataToJson(typedData) {
+  return {
+    ...typedData,
+    types: {
+      EIP712Domain: [
+        { name: "name", type: "string" },
+        { name: "version", type: "string" },
+        { name: "chainId", type: "uint256" },
+        { name: "verifyingContract", type: "address" },
+      ],
+      ...typedData.types,
+    },
+    message: Object.fromEntries(
+      Object.entries(typedData.message).map(([k, v]) => [k, typeof v === "bigint" ? v.toString() : v])
+    ),
+  };
+}
+
+/**
+ * Check a requester signature offchain, before any model call is paid for.
+ * - EOA requester: recovered locally, no network needed.
+ * - Smart-account requester (has code): checked with ERC-1271 through `publicClient`.
+ * Returns true/false; never throws on a malformed signature.
+ */
+export async function verifyRequesterSignature({ typedData, signature, publicClient }) {
+  if (!isHex(signature) || signature.length < 4) return false;
+  const requester = typedData.message.requester;
+  try {
+    const recovered = await recoverTypedDataAddress({ ...typedData, signature });
+    if (recovered.toLowerCase() === requester.toLowerCase()) return true;
+  } catch {
+    // Not a plain ECDSA signature; it can still be a smart-account signature.
+  }
+  if (!publicClient) return false;
+  try {
+    const code = await publicClient.getCode({ address: requester });
+    if (!code || code === "0x") return false;
+    return await publicClient.verifyTypedData({ ...typedData, address: requester, signature });
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -262,9 +404,7 @@ export async function evaluateClaimMultiModel({
     throw new Error("A non-empty `claim` string or structured object is required.");
   }
 
-  const canonicalClaimPayload =
-    typeof claim === "string" ? { claim: claim.trim(), context } : { claim, context };
-  const claimHash = computeKeccak256Hash(canonicalClaimPayload);
+  const claimHash = computeClaimHash(claim, context);
 
   let evaluations = precomputedEvaluations;
   let failedModels = [];

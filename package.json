@@ -16,6 +16,8 @@
     "test": "node --test test/*.test.mjs",
     "deploy:sepolia": "node scripts/deploy.mjs --network sepolia",
     "deploy:mainnet": "node scripts/deploy.mjs --network mainnet",
+    "deploy:v2:sepolia": "node scripts/deploy-v2.mjs --network sepolia",
+    "example:signed-request": "node scripts/signed-request-example.mjs",
     "attest:sepolia": "node scripts/seed-attestations.mjs --network sepolia",
     "erc8004:register:sepolia": "node scripts/register-erc8004.mjs --network sepolia",
     "erc8004:register:mainnet": "node scripts/register-erc8004.mjs --network mainnet",
