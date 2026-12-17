@@ -105,6 +105,26 @@
       font-family: inherit;
       margin-bottom: 10px;
     }
+    pre.code {
+      background: #0d131f;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #c9d6e8;
+      white-space: pre;
+    }
+    .try-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+    .try-row label { color: var(--muted); font-size: 13.5px; }
+    .try-result { margin-top: 14px; display: none; border-top: 1px solid var(--border); padding-top: 14px; }
+    .try-models { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .try-model { background: #0d131f; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+    .steps { color: var(--muted); font-size: 14px; line-height: 1.6; padding-left: 20px; margin: 8px 0 14px; }
+    .steps code, p code { color: var(--celo); }
+    button:disabled { opacity: 0.6; cursor: wait; }
   </style>
 </head>
 <body>
@@ -147,6 +167,68 @@
         <div class="stat-label">ERC-8004 / Self Agent ID</div>
         <div class="stat-val" id="stat-agent-id">—</div>
       </div>
+    </div>
+
+    <div class="panel">
+      <h2>Try it now (no account, no key)</h2>
+      <p style="color:var(--muted);font-size:14px;margin-top:0;">
+        Type a claim or a decision an agent is about to make. Three independent models check it, we score how far they agree, and a receipt holding only hashes is written to Celo. It takes about 15 seconds.
+      </p>
+      <textarea id="try-input">An agent plans to pay a 12 USDm electricity bill from a wallet holding 40 USDm with a daily spend cap of 25 USDm. The payment is within the cap.</textarea>
+      <div class="try-row">
+        <button class="active" id="try-btn" onclick="tryVerify()">Check this claim</button>
+        <label><input type="checkbox" id="try-anchor" checked> Write the receipt to Celo mainnet</label>
+        <span id="try-status" style="color:var(--muted);font-size:13.5px;"></span>
+      </div>
+      <div class="try-result" id="try-result">
+        <div><span class="pill" id="try-verdict"></span> <span id="try-agreement" style="margin-left:8px;font-weight:600;"></span></div>
+        <div class="try-models" id="try-models"></div>
+        <div id="try-onchain" style="margin-top:12px;font-size:14px;"></div>
+        <div class="mono" id="try-hash" style="margin-top:8px;color:var(--muted);"></div>
+      </div>
+      <p style="color:var(--muted);font-size:12.5px;margin-bottom:0;">
+        Models agreeing is a second opinion, not proof that a claim is true. Do not paste secrets: the text is sent to the models, though only its hash goes onchain. The public demo allows 5 checks a minute.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h2>Use it from your agent</h2>
+      <p style="color:var(--muted);font-size:14px;margin-top:0;"><strong style="color:var(--text);">Simplest: one request.</strong> No key needed. Free while in early access.</p>
+<pre class="code">curl -X POST https://verify.alle-ai.com/v1/verify \
+  -H "Content-Type: application/json" \
+  -d '{"claim": "Pay invoice 118 for 12 USDm; daily cap is 25 USDm.", "context": {"agent": "my-bill-agent"}}'</pre>
+      <p style="color:var(--muted);font-size:14px;">The reply has <code>verdict</code> (AGREE, SPLIT or DISAGREE), <code>agreementBps</code> (0 to 10000), each model's stance, and <code>onchain.explorerUrl</code>, a link to the receipt. Add <code>"anchorOnchain": false</code> to get the verdict without writing a receipt.</p>
+
+      <p style="color:var(--muted);font-size:14px;"><strong style="color:var(--text);">Better: a receipt that names your agent.</strong> Sign the request with the wallet that controls your ERC-8004 agent ID. The contract checks your signature and your agent ID against Celo's Identity Registry, so the receipt proves your agent asked for this check. Nobody, including us, can create such a receipt for you.</p>
+      <ol class="steps">
+        <li>POST your claim to <code>/v1/request-typed-data</code> with <code>requester</code> (your wallet) and <code>requesterAgentId</code> (your ERC-8004 ID, or 0).</li>
+        <li>Sign the returned <code>typedData</code> (EIP-712) with that wallet.</li>
+        <li>POST the same claim to <code>/v1/verify</code> with the returned fields and your <code>signature</code>.</li>
+      </ol>
+<pre class="code">import { privateKeyToAccount } from "viem/accounts";
+
+const base = "https://verify.alle-ai.com";
+const account = privateKeyToAccount(process.env.AGENT_KEY);
+const post = (path, body) =>
+  fetch(base + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+    .then((r) => r.json());
+
+const claim = "Pay invoice 118 for 12 USDm; daily cap is 25 USDm.";
+const prepared = await post("/v1/request-typed-data", {
+  claim, requester: account.address, requesterAgentId: 0, // put your ERC-8004 agent ID here
+});
+const { domain, types, primaryType, message } = prepared.typedData;
+const signature = await account.signTypedData({
+  domain, types: { VerificationRequest: types.VerificationRequest }, primaryType, message,
+});
+const receipt = await post("/v1/verify", { claim, ...prepared.verifyRequestFields, signature });
+console.log(receipt.verdict, receipt.onchain.explorerUrl);</pre>
+      <p style="color:var(--muted);font-size:14px;margin-bottom:0;">
+        Signed receipts are counted per agent in the open: <a class="link" href="/v1/stats" target="_blank">/v1/stats</a>.
+        Contract for signed receipts: <a class="link" id="v2-link" href="https://celoscan.io/address/0x29677f97a7471dde21a15ad2698fb1e18fb8666f" target="_blank">0x29677f97…666f</a>.
+        Code (MIT): <a class="link" href="https://github.com/Alle-AI/alle-ai-verify-celo" target="_blank">GitHub</a>.
+        Want help wiring it in? We do integrations for free: <a class="link" href="mailto:dickson@alle-ai.com">dickson@alle-ai.com</a>.
+      </p>
     </div>
 
     <div class="panel">
@@ -244,6 +326,61 @@
           <td><a class="link mono" href="${r.explorerUrl}" target="_blank">Verify on Explorer ↗</a></td>
         </tr>
       `).join('');
+    }
+
+    async function tryVerify() {
+      const btn = document.getElementById('try-btn');
+      const status = document.getElementById('try-status');
+      const box = document.getElementById('try-result');
+      const claim = document.getElementById('try-input').value.trim();
+      if (!claim) { status.textContent = 'Type a claim first.'; return; }
+      const anchorOnchain = document.getElementById('try-anchor').checked;
+      btn.disabled = true;
+      box.style.display = 'none';
+      status.textContent = 'Asking three models… about 15 seconds.';
+      try {
+        const res = await fetch('/v1/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ claim, anchorOnchain, context: { label: 'Public demo check', source: 'proof-page' } }),
+        });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          status.textContent = res.status === 429
+            ? 'The public demo is busy (5 checks a minute). Try again in a minute.'
+            : (d.error || ('The check could not be completed (HTTP ' + res.status + ').'));
+          return;
+        }
+        status.textContent = '';
+        const v = document.getElementById('try-verdict');
+        v.textContent = d.verdict; v.className = 'pill ' + d.verdict;
+        document.getElementById('try-agreement').textContent = (d.agreementPct || '') + ' agreement across ' + d.modelCount + ' models';
+        const models = document.getElementById('try-models');
+        models.textContent = '';
+        (d.models || []).forEach((m) => {
+          const el = document.createElement('div');
+          el.className = 'try-model';
+          el.textContent = m.model + ': ' + m.stance + ' (' + (m.confidenceBps / 100).toFixed(0) + '% confident)';
+          models.appendChild(el);
+        });
+        const on = document.getElementById('try-onchain');
+        on.textContent = '';
+        if (d.onchain && d.onchain.anchored && d.onchain.explorerUrl) {
+          const a = document.createElement('a');
+          a.className = 'link'; a.target = '_blank'; a.href = d.onchain.explorerUrl;
+          a.textContent = 'View your receipt on Celo (attestation #' + d.onchain.attestationId + ') ↗';
+          on.appendChild(a);
+        } else {
+          on.textContent = 'No receipt written' + (d.onchain && d.onchain.reason ? ': ' + d.onchain.reason : '.');
+        }
+        document.getElementById('try-hash').textContent = 'claimHash ' + d.claimHash;
+        box.style.display = 'block';
+        if (d.onchain && d.onchain.anchored) loadDashboard();
+      } catch (e) {
+        status.textContent = 'Could not reach the service. Please try again.';
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     async function computeHash() {

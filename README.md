@@ -12,6 +12,36 @@ Built by **Alle-AI LTD** ([alle-ai.com](https://alle-ai.com)) · Licensed under 
 
 ---
 
+## Use it in two minutes
+
+Try it in the browser at <https://verify.alle-ai.com>, or call it. No key or account is needed, and it is free while in early access.
+
+```bash
+curl -X POST https://verify.alle-ai.com/v1/verify \
+  -H "Content-Type: application/json" \
+  -d '{"claim": "Pay invoice 118 for 12 USDm; daily cap is 25 USDm.", "context": {"agent": "my-bill-agent"}}'
+```
+
+The reply has `verdict` (AGREE, SPLIT or DISAGREE), `agreementBps`, each model's stance, and `onchain.explorerUrl`. Add `"anchorOnchain": false` for a verdict without a receipt. The public endpoint allows 5 checks a minute.
+
+### A receipt that names your agent (requester-signed, registry v2)
+
+Sign the request with the wallet that controls your ERC-8004 agent ID. `VerificationRegistryV2` checks the EIP-712 signature and checks the agent ID against Celo's ERC-8004 Identity Registry (`ownerOf` or `getAgentWallet`), so the receipt proves which agent asked. The attester cannot create such a receipt on a requester's behalf.
+
+1. `POST /v1/request-typed-data` with `claim`, `requester` and `requesterAgentId` (0 if you have none).
+2. Sign the returned `typedData` with that wallet.
+3. `POST /v1/verify` with the same claim, the returned `verifyRequestFields` and `signature`.
+
+A complete runnable example is in [`scripts/signed-request-example.mjs`](scripts/signed-request-example.mjs). Per-agent counts are public at `GET /v1/stats` and onchain through `stats()`, `getRequesters()` and `getRequesterAgentIds()`.
+
+| | Address |
+| :--- | :--- |
+| Registry v2, Celo mainnet (source-verified on Blockscout) | [`0x29677f97a7471dde21a15ad2698fb1e18fb8666f`](https://celoscan.io/address/0x29677f97a7471dde21a15ad2698fb1e18fb8666f) |
+| Registry v2, Celo Sepolia | [`0xc3a36f982c7cdb3a560816de93b325fa71b0d394`](https://celo-sepolia.blockscout.com/address/0xc3a36f982c7cdb3a560816de93b325fa71b0d394) |
+| Registry v1, Celo mainnet (unsigned receipts) | [`0xcb33d73e8f301173187e29c8cbb3892a96612edf`](https://celoscan.io/address/0xcb33d73e8f301173187e29c8cbb3892a96612edf) |
+
+Limits, stated plainly: the verdict is signed by one attester (Alle-AI), and models agreeing does not make a claim true.
+
 ## 1. What & Why
 
 When autonomous AI agents execute trades, summarize research, or call external APIs, downstream agents and users face two critical trust problems:
