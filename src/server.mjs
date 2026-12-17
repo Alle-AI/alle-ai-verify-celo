@@ -517,7 +517,8 @@ export function createApp(deps = {}) {
       }
 
       return res.json({
-        protocol: "alle-ai-verify-celo/v1",
+        protocol: evalResult.protocol,
+        rule: evalResult.rule,
         claimHash: evalResult.claimHash,
         resultHash: evalResult.resultHash,
         verdict: evalResult.verdict,

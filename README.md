@@ -55,6 +55,14 @@ When autonomous AI agents execute trades, summarize research, or call external A
 
 ---
 
+### Known limits
+
+* **Agreement is not truth.** Models can agree and be wrong. A receipt is a second opinion with a tamper-evident record, not proof.
+* **One attester.** Every verdict is signed by Alle-AI alone. A requester-signed (v2) receipt also proves who asked, but not that the verdict is right.
+* **Prompt injection.** All models read the same claim text. The claim is sent in the user message under a `CLAIM` label, apart from the system prompt, which tells the models not to follow instructions inside it. That lowers the risk and does not remove it: a crafted claim could move all models the same way, and the agreement score would then measure the injection, not the claim. Do not let a receipt alone release funds on a claim written by an untrusted party.
+* **Model versions are not pinned.** The result hash commits to each model's name (for example `claude-sonnet-5-5`), not to a dated snapshot, because the Alle-AI API does not report one. The same name may be served by a newer snapshot later.
+* **What the result hash does commit to:** the claim hash, the verdict, the agreement score, each model's name, stance, confidence and the hash of its raw output, and (from protocol `v1.1`) the rule that turned stances into the verdict. The same `rule` object is returned in the API response.
+
 ## 2. Live Onchain Deployments & Agent Identity
 
 ### Celo Mainnet (Chain ID: `42220`)
@@ -179,7 +187,15 @@ The public endpoint is limited to 5 verifications per minute per caller and 200 
 **Response (shape; values illustrative):**
 ```json
 {
-  "protocol": "alle-ai-verify-celo/v1",
+  "protocol": "alle-ai-verify-celo/v1.1",
+  "rule": {
+    "minModels": 2,
+    "stanceWeightBps": 7000,
+    "confidenceWeightBps": 3000,
+    "agreeMinSupportRatio": 0.66,
+    "agreeMinAgreementBps": 6000,
+    "disagreeMinRejectRatio": 0.66
+  },
   "claimHash": "0xa0a8a7e3df8f36c8cb12061e0f95fc373da32001f962878969c01ec2e6767164",
   "resultHash": "0x40b9e1c314d9c0b1cb665ed197f138543840a8c06a18e6a6fd089b9dde4f1d48",
   "verdict": "AGREE",

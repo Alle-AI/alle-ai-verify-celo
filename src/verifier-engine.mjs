@@ -196,8 +196,23 @@ export async function verifyRequesterSignature({ typedData, signature, publicCli
  * Compute consensus metrics from an array of individual model evaluations.
  * Each model evaluation has `{ model: string, stance: "SUPPORT" | "UNCERTAIN" | "REJECT", confidenceBps: number, summaryHash: string }`.
  */
+/**
+ * The rule that turns model stances into a verdict. It is part of the hashed result bundle, so a
+ * receipt commits to the thresholds that were applied, not only to the outcome.
+ */
+export const CONSENSUS_RULE = Object.freeze({
+  minModels: 2,
+  stanceWeightBps: 7000,
+  confidenceWeightBps: 3000,
+  agreeMinSupportRatio: 0.66,
+  agreeMinAgreementBps: 6000,
+  disagreeMinRejectRatio: 0.66,
+});
+
+export const RESULT_PROTOCOL = "alle-ai-verify-celo/v1.1";
+
 export function calculateConsensus(modelEvaluations) {
-  if (!Array.isArray(modelEvaluations) || modelEvaluations.length < 2) {
+  if (!Array.isArray(modelEvaluations) || modelEvaluations.length < CONSENSUS_RULE.minModels) {
     throw new Error("At least 2 independent AI models are required for consensus verification.");
   }
 
@@ -217,13 +232,17 @@ export function calculateConsensus(modelEvaluations) {
   const majorityRatio = maxStanceCount / modelCount; // e.g., 3/3 = 1.0, 2/3 = 0.6667, 1/3 = 0.3333
 
   // Agreement in basis points blends stance alignment (70% weight) with model confidence (30% weight)
-  const rawBps = Math.round(majorityRatio * 7000 + (avgConfidence / 10000) * majorityRatio * 3000);
+  const rawBps = Math.round(
+    majorityRatio * CONSENSUS_RULE.stanceWeightBps +
+      (avgConfidence / 10000) * majorityRatio * CONSENSUS_RULE.confidenceWeightBps
+  );
   const agreementBps = Math.max(0, Math.min(10000, rawBps));
 
   let verdictLabel;
-  if (counts.SUPPORT === modelCount || (counts.SUPPORT / modelCount >= 0.66 && agreementBps >= 6000)) {
+  if (counts.SUPPORT === modelCount || (counts.SUPPORT / modelCount >= CONSENSUS_RULE.agreeMinSupportRatio &&
+      agreementBps >= CONSENSUS_RULE.agreeMinAgreementBps)) {
     verdictLabel = "AGREE";
-  } else if (counts.REJECT === modelCount || counts.REJECT / modelCount >= 0.66) {
+  } else if (counts.REJECT === modelCount || counts.REJECT / modelCount >= CONSENSUS_RULE.disagreeMinRejectRatio) {
     verdictLabel = "DISAGREE";
   } else {
     verdictLabel = "SPLIT";
@@ -415,7 +434,8 @@ export async function evaluateClaimMultiModel({
   const consensus = calculateConsensus(evaluations);
 
   const canonicalResultBundle = {
-    protocol: "alle-ai-verify-celo/v1",
+    protocol: RESULT_PROTOCOL,
+    rule: CONSENSUS_RULE,
     claimHash,
     verdict: consensus.verdict,
     verdictCode: consensus.verdictCode,
@@ -437,6 +457,8 @@ export async function evaluateClaimMultiModel({
     agreementBps: consensus.agreementBps,
     modelCount: consensus.modelCount,
     models: canonicalResultBundle.models,
+    protocol: RESULT_PROTOCOL,
+    rule: CONSENSUS_RULE,
     failedModels,
   };
 }

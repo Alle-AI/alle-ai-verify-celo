@@ -109,6 +109,10 @@ describe("Multi-Model Consensus & Privacy Hashing Engine (src/verifier-engine.mj
     assert.equal(res1.resultHash, res2.resultHash);
     assert.match(res1.claimHash, /^0x[0-9a-f]{64}$/);
     assert.match(res1.resultHash, /^0x[0-9a-f]{64}$/);
+    // The receipt commits to the rule that was applied, not only to the outcome.
+    assert.equal(res1.protocol, "alle-ai-verify-celo/v1.1");
+    assert.equal(res1.rule.agreeMinAgreementBps, 6000);
+    assert.equal(res1.rule.minModels, 2);
 
     const { url, init } = f1.calls[0];
     assert.ok(url.endsWith("/chat/completions"));
