@@ -315,14 +315,19 @@ export function createApp(deps = {}) {
     ];
     const call = { abi: artifactV2.abi, functionName: "recordRequestedVerification", args };
 
+    // The contract calls ERC-1271 `isValidSignature` on a smart-account requester without a gas
+    // limit of its own, and the attester pays. Both the dry run and the real transaction are held to
+    // a fixed ceiling, so a requester contract that burns gas fails here and costs at most this much.
     await ctx.publicClient.simulateContract({
       account: agentAccount,
       address: ctx.registryV2Address,
+      gas: SIGNED_ANCHOR_GAS_LIMIT,
       ...call,
     });
     const txHash = await walletClient.sendTransaction({
       to: ctx.registryV2Address,
       data: concat([encodeFunctionData(call), CELO_ATTRIBUTION_SUFFIX]),
+      gas: SIGNED_ANCHOR_GAS_LIMIT,
     });
     const txReceipt = await ctx.publicClient.waitForTransactionReceipt({ hash: txHash });
     const [attestedLog] = parseEventLogs({
@@ -359,6 +364,13 @@ export function createApp(deps = {}) {
       },
     };
   }
+
+  // A plain signed receipt uses about 300,000 gas; the ceiling leaves room for a smart-account check.
+  const SIGNED_ANCHOR_GAS_LIMIT = BigInt(process.env.SIGNED_ANCHOR_GAS_LIMIT || 1_000_000);
+  // Signed requests being worked on right now, keyed by chain, requester and nonce. The onchain nonce
+  // is only marked used when the receipt is written, several seconds after the check, so without this
+  // a second request with the same nonce would also pay for model calls. In-memory: single instance.
+  const inFlightNonces = new Set();
 
   // Each /v1/verify call spends model credits and (when anchoring) gas, so a public deployment
   // is capped per caller IP per minute and globally per UTC day. In-memory: single instance only.
@@ -402,6 +414,7 @@ export function createApp(deps = {}) {
 
   // 4. Primary Verification Endpoint: POST /v1/verify
   app.post("/v1/verify", verifyLimiter, async (req, res) => {
+    let inFlightNonce = null;
     try {
       const {
         claim,
@@ -417,11 +430,17 @@ export function createApp(deps = {}) {
 
       const ctx = getNetworkContext(network);
 
-      // Requester-signed path (VerificationRegistryV2). Taken only when the request carries a
-      // signature AND V2 is configured for this network; otherwise everything below is the V1 flow.
+      // Requester-signed path (VerificationRegistryV2), taken whenever the request carries a
+      // signature. A signed request never falls back to an unsigned V1 receipt.
       const signature = req.body.signature;
       let signedRequest = null;
-      if (signature !== undefined && signature !== null && ctx.registryV2Address) {
+      if (signature !== undefined && signature !== null) {
+        if (!ctx.registryV2Address) {
+          return res.status(503).json({
+            error: `Requester-signed receipts are not enabled on network=${ctx.network} (VerificationRegistryV2 is not configured).`,
+            code: "V2_NOT_CONFIGURED",
+          });
+        }
         if (!anchorOnchain) {
           return res.status(400).json({
             error: "A signed request is always anchored onchain. Remove `anchorOnchain: false` or remove the signature fields.",
@@ -436,6 +455,16 @@ export function createApp(deps = {}) {
         }
         // Rejected here, before any model call, if the signature or its fields are not valid.
         signedRequest = await checkSignedRequest(ctx, req.body);
+        // No await between this check and the add, so two requests cannot both pass it.
+        const nonceKey = `${ctx.chain.id}:${signedRequest.requester.toLowerCase()}:${signedRequest.nonce}`;
+        if (inFlightNonces.has(nonceKey)) {
+          return res.status(409).json({
+            error: "A request with this `requester` and `nonce` is already being processed. Wait for it, or sign a new request with a new nonce.",
+            code: "NONCE_IN_FLIGHT",
+          });
+        }
+        inFlightNonces.add(nonceKey);
+        inFlightNonce = nonceKey;
       }
 
       const evalResult = await evaluateClaim({
@@ -538,6 +567,8 @@ export function createApp(deps = {}) {
         return res.status(400).json({ error: err.message, code: err.code });
       }
       return res.status(500).json({ error: err.message });
+    } finally {
+      if (inFlightNonce) inFlightNonces.delete(inFlightNonce);
     }
   });
 

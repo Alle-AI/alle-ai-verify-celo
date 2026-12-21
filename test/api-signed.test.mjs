@@ -55,6 +55,7 @@ let server;
 let baseUrl;
 let chain; // in-memory EVM helpers
 let modelCalls = 0;
+let modelGate = null;
 
 async function startChain() {
   const common = createCustomCommon({ chainId: celoSepolia.id }, Mainnet, { hardfork: Hardfork.Cancun });
@@ -170,8 +171,8 @@ async function startChain() {
   };
   const sent = [];
   const walletClient = {
-    sendTransaction: async ({ to, data }) => {
-      sent.push({ to, data });
+    sendTransaction: async ({ to, data, gas }) => {
+      sent.push({ to, data, gas });
       return (await send(ATTESTER, { to, data })).hash;
     },
   };
@@ -224,8 +225,9 @@ describe("Requester-signed receipts over HTTP (VerificationRegistryV2)", () => {
     const app = createApp({
       createPublicClient: () => chain.publicClient,
       createWalletClient: () => chain.walletClient,
-      evaluateClaim: (params) => {
+      evaluateClaim: async (params) => {
         modelCalls++;
+        if (modelGate) await modelGate;
         return evaluateClaimMultiModel({
           ...params,
           precomputedEvaluations: [
@@ -354,6 +356,32 @@ describe("Requester-signed receipts over HTTP (VerificationRegistryV2)", () => {
     assert.equal(receipt.claimHash, body.claimHash);
     assert.equal(receipt.resultHash, body.resultHash);
     assert.ok(chain.sent.at(-1).data.endsWith(CELO_ATTRIBUTION_SUFFIX.slice(2)));
+    // The attester pays, so the transaction carries a fixed gas ceiling.
+    assert.equal(chain.sent.at(-1).gas, 1_000_000n);
+  });
+
+  it("rejects a second request with the same nonce while the first is in flight, before any model call", async () => {
+    let release;
+    modelGate = new Promise((resolve) => (release = resolve));
+    const callsBefore = modelCalls;
+    const opts = { claim: "in-flight nonce", context: {}, nonce: "424242", deadline: future() };
+    try {
+      const first = signedVerify(alice, opts);
+      while (modelCalls === callsBefore) await new Promise((r) => setTimeout(r, 10));
+      const second = await signedVerify(alice, opts);
+      assert.equal(second.status, 409, JSON.stringify(second.body));
+      assert.equal(second.body.code, "NONCE_IN_FLIGHT");
+      assert.equal(modelCalls, callsBefore + 1);
+      release();
+      const done = await first;
+      assert.equal(done.status, 200, JSON.stringify(done.body));
+      // Once it is onchain, the same nonce is refused as used.
+      const third = await signedVerify(alice, opts);
+      assert.equal(third.status, 400);
+    } finally {
+      release();
+      modelGate = null;
+    }
   });
 
   it("rejects a bad signature with 400 before any model call, and writes nothing", async () => {
@@ -458,7 +486,7 @@ describe("Requester-signed receipts over HTTP (VerificationRegistryV2)", () => {
     assert.equal(await chain.read("totalVerifications"), totalBefore);
   });
 
-  it("ignores signature fields and reports V2 as off when V2 is not configured", async () => {
+  it("refuses a signed request, and reports V2 as off, when V2 is not configured", async () => {
     const saved = process.env.SEPOLIA_VERIFICATION_REGISTRY_V2;
     delete process.env.SEPOLIA_VERIFICATION_REGISTRY_V2;
     try {
@@ -466,7 +494,8 @@ describe("Requester-signed receipts over HTTP (VerificationRegistryV2)", () => {
       assert.equal(typed.status, 503);
       assert.equal(typed.body.code, "V2_NOT_CONFIGURED");
 
-      // Same response as a request with no signature fields at all.
+      // A signed request fails closed: it never comes back as an unsigned V1 receipt.
+      const callsBefore = modelCalls;
       const withSig = await post("/v1/verify", {
         network: "sepolia",
         claim: "plain request",
@@ -476,9 +505,11 @@ describe("Requester-signed receipts over HTTP (VerificationRegistryV2)", () => {
         deadline: future(),
         signature: "0x1234",
       });
+      assert.equal(withSig.status, 503);
+      assert.equal(withSig.body.code, "V2_NOT_CONFIGURED");
+      assert.equal(modelCalls, callsBefore);
       const without = await post("/v1/verify", { network: "sepolia", claim: "plain request", anchorOnchain: false });
-      assert.equal(withSig.status, 200);
-      assert.deepEqual(withSig.body, without.body);
+      assert.equal(without.status, 200);
 
       const stats = await fetch(`${baseUrl}/v1/stats?network=sepolia`).then((r) => r.json());
       assert.equal(stats.registryAddress, null);
