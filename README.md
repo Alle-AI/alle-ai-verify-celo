@@ -34,6 +34,8 @@ Sign the request with the wallet that controls your ERC-8004 agent ID. `Verifica
 
 A complete runnable example is in [`scripts/signed-request-example.mjs`](scripts/signed-request-example.mjs). Per-agent counts are public at `GET /v1/stats` and onchain through `stats()`, `getRequesters()` and `getRequesterAgentIds()`.
 
+**Paying out on a receipt.** [`contracts/examples/ReceiptGatedEscrow.sol`](contracts/examples/ReceiptGatedEscrow.sol) is a small reference escrow: it pins one `attestationId`, checks `claimHash`, `requester` and `requesterAgentId` against its own record, and never reads "latest". Its passing and failing cases are at the end of [`test/VerificationRegistryV2.test.mjs`](test/VerificationRegistryV2.test.mjs). It is an unaudited example and is not deployed.
+
 | | Address |
 | :--- | :--- |
 | Registry v2, Celo mainnet (source-verified on Blockscout) | [`0x29677f97a7471dde21a15ad2698fb1e18fb8666f`](https://celoscan.io/address/0x29677f97a7471dde21a15ad2698fb1e18fb8666f) |

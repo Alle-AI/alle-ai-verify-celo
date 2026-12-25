@@ -35,6 +35,7 @@ const v1 = loadArtifact("VerificationRegistry");
 const mockRegistry = loadArtifact("MockIdentityRegistry");
 const hostileRegistry = loadArtifact("HostileIdentityRegistry");
 const mockWallet = loadArtifact("MockERC1271Wallet");
+const escrowArtifact = loadArtifact("ReceiptGatedEscrow");
 const abi = v2.abi;
 
 // Deterministic test keys (ONLY for local in-memory EVM testing)
@@ -66,7 +67,7 @@ async function setup() {
     );
   }
 
-  async function send(priv, { to, data, gasLimit = 3_000_000n }) {
+  async function send(priv, { to, data, gasLimit = 3_000_000n, value = 0n, at }) {
     const privBytes = hexToBytes(priv);
     const acct = await vm.stateManager.getAccount(createAddressFromPrivateKey(privBytes));
     const tx = createLegacyTx({
@@ -74,9 +75,17 @@ async function setup() {
       ...(to ? { to } : {}),
       gasLimit,
       gasPrice: 1_000_000_000n,
+      value,
       data: hexToBytes(data),
     }).sign(privBytes);
-    return runTx(vm, { tx, block, skipBalance: true, skipBlockGasLimitValidation: true });
+    // `at` runs the transaction in a block with that timestamp.
+    const txBlock = at
+      ? createBlock(
+          { header: { timestamp: at, gasLimit: 30_000_000n, baseFeePerGas: 7n, number: 2n } },
+          { common: vm.common, skipConsensusFormatValidation: true }
+        )
+      : block;
+    return runTx(vm, { tx, block: txBlock, skipBalance: true, skipBlockGasLimitValidation: true });
   }
 
   async function deploy(artifact, args = [], { expectRevert = false } = {}) {
@@ -202,7 +211,7 @@ async function setup() {
       request,
       signature,
       overrides.resultHash ?? RESULT,
-      0,
+      overrides.verdict ?? 0,
       overrides.agreementBps ?? 9500,
       3,
       0n,
@@ -606,5 +615,97 @@ describe("VerificationRegistryV2.sol requester-signed receipts", () => {
       Object.fromEntries(Object.entries(gas).map(([k, v]) => [k, v.map(Number)]))
     );
     assert.ok(gas.v2SignedAgent[1] < 400_000n);
+  });
+});
+
+/**
+ * How a paying contract should use a receipt (`contracts/examples/ReceiptGatedEscrow.sol`).
+ * ALICE (agent 77) pays BOB once her own signed request for `DELIVERED` comes back AGREE.
+ */
+describe("ReceiptGatedEscrow.sol (reference consumer of VerificationRegistryV2)", () => {
+  const DELIVERED = claim("the report was delivered and covers all three sections");
+  const PRICE = 10n ** 18n;
+  const DEADLINE = NOW + 1000n;
+
+  async function setupDeal({ at } = {}) {
+    const ctx = await setup();
+    const escrow = ctx.contract(await ctx.deploy(escrowArtifact, [ctx.registry.address]), escrowArtifact.abi);
+    await escrow.write(ALICE, "open", [addrOf(BOB), DELIVERED, 77n, 8000, 3, DEADLINE], { value: PRICE, at });
+    let nonce = 100n;
+    /** Record a receipt that matches the deal unless told otherwise; returns its attestation ID. */
+    const receipt = async ({ priv = ALICE, fields = {}, ...overrides } = {}) => {
+      const signed = await ctx.signedRequest(priv, {
+        claimHash: DELIVERED,
+        requesterAgentId: 77n,
+        nonce: nonce++,
+        ...fields,
+      });
+      return (await ctx.record(ctx.registry, signed, ATTESTER, overrides)).returnValue;
+    };
+    const balance = async (address) =>
+      (await ctx.vm.stateManager.getAccount(
+        createAddressFromPrivateKey(hexToBytes([ALICE, BOB].find((k) => addrOf(k) === address)))
+      )).balance;
+    return { ...ctx, escrow, receipt, balance };
+  }
+
+  it("pays the payee on the pinned receipt, once", async () => {
+    const { escrow, receipt, balance } = await setupDeal();
+    const id = await receipt();
+    assert.equal(id, 0n); // attestation 0 is a real receipt and must be pinnable
+    await escrow.write(ALICE, "pinReceipt", [0n, id]);
+    const before = await balance(addrOf(BOB));
+    await escrow.write(STRANGER, "release", [0n]);
+    assert.equal((await balance(addrOf(BOB))) - before, PRICE);
+    await expectRevert(escrow.write(STRANGER, "release", [0n]), "AlreadySettled");
+    await expectRevert(escrow.write(ALICE, "refund", [0n], { at: DEADLINE + 1n }), "AlreadySettled");
+  });
+
+  it("refuses to pin a receipt for another claim, requester or agent ID", async () => {
+    const { escrow, receipt, registry } = await setupDeal();
+    const wrongClaim = await receipt({ fields: { claimHash: claim("something else") } });
+    const wrongRequester = await receipt({ priv: BOB, fields: { requesterAgentId: 0n } });
+    const wrongAgent = await receipt({ fields: { requesterAgentId: 0n } });
+    const { returnValue: unsigned } = await registry.write(ATTESTER, "recordVerification", [
+      DELIVERED, RESULT, 0, 9500, 3, 0n,
+    ]);
+    await expectRevert(escrow.write(BOB, "pinReceipt", [0n, wrongClaim]), "ClaimMismatch");
+    await expectRevert(escrow.write(BOB, "pinReceipt", [0n, wrongRequester]), "RequesterMismatch");
+    await expectRevert(escrow.write(BOB, "pinReceipt", [0n, wrongAgent]), "AgentIdMismatch");
+    await expectRevert(escrow.write(BOB, "pinReceipt", [0n, unsigned]), "RequesterMismatch");
+    await expectRevert(escrow.write(BOB, "release", [0n]), "NotPinned");
+  });
+
+  it("refuses a receipt written before the deal was opened", async () => {
+    const { escrow, receipt } = await setupDeal({ at: NOW + 10n });
+    await expectRevert(escrow.write(BOB, "pinReceipt", [0n, await receipt()]), "ReceiptOlderThanDeal");
+  });
+
+  it("settles on the pinned receipt even when a newer one exists for the same claim", async () => {
+    const { escrow, receipt, registry } = await setupDeal();
+    const rejected = await receipt({ verdict: 2 });
+    await escrow.write(ALICE, "pinReceipt", [0n, rejected]);
+    const newer = await receipt();
+    const [latest] = await registry.read("getLatestVerificationByClaim", [DELIVERED]);
+    assert.equal(latest, newer); // "latest" now says AGREE; the escrow must not care
+    await expectRevert(escrow.write(BOB, "pinReceipt", [0n, newer]), "AlreadyPinned");
+    await expectRevert(escrow.write(BOB, "release", [0n]), "VerdictNotAccepted");
+  });
+
+  it("does not pay on SPLIT or on agreement below the deal's minimum", async () => {
+    for (const weak of [{ verdict: 1 }, { agreementBps: 7999 }]) {
+      const { escrow, receipt } = await setupDeal();
+      await escrow.write(BOB, "pinReceipt", [0n, await receipt(weak)]);
+      await expectRevert(escrow.write(BOB, "release", [0n]), "VerdictNotAccepted");
+    }
+  });
+
+  it("refunds the payer only after the deadline, and only the parties can pin", async () => {
+    const { escrow, receipt, balance } = await setupDeal();
+    await expectRevert(escrow.write(STRANGER, "pinReceipt", [0n, await receipt()]), "NotAParty");
+    await expectRevert(escrow.write(ALICE, "refund", [0n]), "DeadlineNotReached");
+    const before = await balance(addrOf(ALICE));
+    await escrow.write(STRANGER, "refund", [0n], { at: DEADLINE + 1n });
+    assert.equal((await balance(addrOf(ALICE))) - before, PRICE);
   });
 });

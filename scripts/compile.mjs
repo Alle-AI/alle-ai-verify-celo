@@ -26,6 +26,12 @@ const TARGETS = [
     evmVersion: "cancun",
   },
   {
+    // Reference example for integrators. Tested here, never deployed by us.
+    source: "contracts/examples/ReceiptGatedEscrow.sol",
+    names: ["ReceiptGatedEscrow"],
+    evmVersion: "cancun",
+  },
+  {
     source: "contracts/test/MockIdentityRegistry.sol",
     names: ["MockIdentityRegistry", "HostileIdentityRegistry"],
     evmVersion: "cancun",
