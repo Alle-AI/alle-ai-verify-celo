@@ -34,7 +34,7 @@ Sign the request with the wallet that controls your ERC-8004 agent ID. `Verifica
 
 A complete runnable example is in [`scripts/signed-request-example.mjs`](scripts/signed-request-example.mjs). Per-agent counts are public at `GET /v1/stats` and onchain through `stats()`, `getRequesters()` and `getRequesterAgentIds()`.
 
-**Paying out on a receipt.** [`contracts/examples/ReceiptGatedEscrow.sol`](contracts/examples/ReceiptGatedEscrow.sol) is a small reference escrow: it pins one `attestationId`, checks `claimHash`, `requester` and `requesterAgentId` against its own record, and never reads "latest". Its passing and failing cases are at the end of [`test/VerificationRegistryV2.test.mjs`](test/VerificationRegistryV2.test.mjs). It is an unaudited example and is not deployed.
+**Paying out on a receipt.** [`contracts/examples/ReceiptGatedEscrow.sol`](contracts/examples/ReceiptGatedEscrow.sol) is a small reference escrow: it pins one `attestationId`, checks `claimHash`, `requester` and `requesterAgentId` against its own record, accepts only the first matching receipt written after the deal opens (so asking again cannot change the outcome), and never reads "latest". Its passing and failing cases are at the end of [`test/VerificationRegistryV2.test.mjs`](test/VerificationRegistryV2.test.mjs). It is an unaudited example and is not deployed.
 
 | | Address |
 | :--- | :--- |

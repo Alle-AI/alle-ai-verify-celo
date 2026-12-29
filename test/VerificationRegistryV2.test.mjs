@@ -627,10 +627,9 @@ describe("ReceiptGatedEscrow.sol (reference consumer of VerificationRegistryV2)"
   const PRICE = 10n ** 18n;
   const DEADLINE = NOW + 1000n;
 
-  async function setupDeal({ at } = {}) {
+  async function setupDeal({ earlierReceipt = false } = {}) {
     const ctx = await setup();
     const escrow = ctx.contract(await ctx.deploy(escrowArtifact, [ctx.registry.address]), escrowArtifact.abi);
-    await escrow.write(ALICE, "open", [addrOf(BOB), DELIVERED, 77n, 8000, 3, DEADLINE], { value: PRICE, at });
     let nonce = 100n;
     /** Record a receipt that matches the deal unless told otherwise; returns its attestation ID. */
     const receipt = async ({ priv = ALICE, fields = {}, ...overrides } = {}) => {
@@ -642,6 +641,8 @@ describe("ReceiptGatedEscrow.sol (reference consumer of VerificationRegistryV2)"
       });
       return (await ctx.record(ctx.registry, signed, ATTESTER, overrides)).returnValue;
     };
+    if (earlierReceipt) await receipt();
+    await escrow.write(ALICE, "open", [addrOf(BOB), DELIVERED, 77n, 8000, 3, DEADLINE], { value: PRICE });
     const balance = async (address) =>
       (await ctx.vm.stateManager.getAccount(
         createAddressFromPrivateKey(hexToBytes([ALICE, BOB].find((k) => addrOf(k) === address)))
@@ -676,9 +677,50 @@ describe("ReceiptGatedEscrow.sol (reference consumer of VerificationRegistryV2)"
     await expectRevert(escrow.write(BOB, "release", [0n]), "NotPinned");
   });
 
-  it("refuses a receipt written before the deal was opened", async () => {
-    const { escrow, receipt } = await setupDeal({ at: NOW + 10n });
-    await expectRevert(escrow.write(BOB, "pinReceipt", [0n, await receipt()]), "ReceiptOlderThanDeal");
+  it("refuses a receipt written before the deal was opened, even in the same block", async () => {
+    const { escrow, receipt } = await setupDeal({ earlierReceipt: true });
+    await expectRevert(escrow.write(BOB, "pinReceipt", [0n, 0n]), "ReceiptOlderThanDeal");
+    // The old receipt does not use up the deal's one chance either.
+    await escrow.write(BOB, "pinReceipt", [0n, await receipt()]);
+  });
+
+  it("counts only the first receipt for the deal: DISAGREE then AGREE does not pay", async () => {
+    const { escrow, receipt, balance } = await setupDeal();
+    const disagree = await receipt({ verdict: 2 });
+    const agree = await receipt();
+    await expectRevert(escrow.write(BOB, "pinReceipt", [0n, agree]), "NotFirstReceipt");
+    await expectRevert(escrow.write(ALICE, "pinReceipt", [0n, agree]), "NotFirstReceipt");
+    await escrow.write(ALICE, "pinReceipt", [0n, disagree]);
+    await expectRevert(escrow.write(BOB, "release", [0n]), "VerdictNotAccepted");
+    const before = await balance(addrOf(ALICE));
+    await escrow.write(STRANGER, "refund", [0n], { at: DEADLINE + 1n });
+    assert.equal((await balance(addrOf(ALICE))) - before, PRICE);
+  });
+
+  it("counts only the first receipt the other way too: AGREE then DISAGREE still pays", async () => {
+    const { escrow, receipt } = await setupDeal();
+    const agree = await receipt();
+    const disagree = await receipt({ verdict: 2 });
+    await expectRevert(escrow.write(ALICE, "pinReceipt", [0n, disagree]), "NotFirstReceipt");
+    await escrow.write(BOB, "pinReceipt", [0n, agree]);
+    await escrow.write(BOB, "release", [0n]);
+  });
+
+  it("ignores earlier receipts for the same claim that are not this deal's", async () => {
+    const { escrow, receipt } = await setupDeal();
+    await receipt({ priv: BOB, fields: { requesterAgentId: 0n }, verdict: 2 });
+    await receipt({ fields: { requesterAgentId: 0n }, verdict: 2 });
+    await escrow.write(BOB, "pinReceipt", [0n, await receipt()]);
+    await escrow.write(BOB, "release", [0n]);
+  });
+
+  it("refuses a late refund when the pinned receipt earned the payment", async () => {
+    const { escrow, receipt, balance } = await setupDeal();
+    await escrow.write(BOB, "pinReceipt", [0n, await receipt()]);
+    await expectRevert(escrow.write(ALICE, "refund", [0n], { at: DEADLINE + 1n }), "PaymentOwed");
+    const before = await balance(addrOf(BOB));
+    await escrow.write(STRANGER, "release", [0n], { at: DEADLINE + 1n });
+    assert.equal((await balance(addrOf(BOB))) - before, PRICE);
   });
 
   it("settles on the pinned receipt even when a newer one exists for the same claim", async () => {

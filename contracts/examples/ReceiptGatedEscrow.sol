@@ -12,16 +12,19 @@ import {VerificationRegistryV2} from "../VerificationRegistryV2.sol";
  *     which ERC-8004 agent ID (or 0) the payer asks as, and the weakest verdict it accepts.
  *  2. The payer sends a requester-signed request for that claim and gets a receipt.
  *  3. Payer or payee pins that receipt's `attestationId`, once. A receipt for another claim, another
- *     requester or another agent ID, or one older than the deal, is refused.
+ *     requester or another agent ID, or one older than the deal, is refused. So is any matching
+ *     receipt after the first: model answers vary between runs, so asking again must not help.
  *  4. Anyone releases the payment if the PINNED receipt says AGREE and meets the deal's minimums.
  *     Otherwise the payer takes the money back after the deadline.
  *
  * It never calls `getLatestVerificationByClaim`: anyone can add a newer receipt for the same claim.
  *
  * Limits: a receipt is a second opinion, not proof that the claim is true. The payee relies on the
- * payer to request the check; if the payer never does, the deal ends in a refund. The payer can ask
- * more than once, and the first receipt pinned is the one that counts. The registry stores only a
- * hash of the verdict rule, so this contract sets its own minimums instead of checking that rule.
+ * payer to request the check; if the payer never does, the deal ends in a refund. Pin before the
+ * deadline: an unpinned receipt does not stop a refund. Use claim text unique to the deal (for
+ * example, include an order number): one receipt could otherwise settle two open deals, and pinning
+ * reads every receipt written for the claim since the deal opened. The registry stores only a hash
+ * of the verdict rule, so this contract sets its own minimums instead of checking that rule.
  */
 contract ReceiptGatedEscrow {
     struct Deal {
@@ -30,7 +33,7 @@ contract ReceiptGatedEscrow {
         uint256 amount;            // Zero once released or refunded
         bytes32 claimHash;
         uint256 requesterAgentId;  // Exact ERC-8004 agent ID the receipt must carry (0 = none)
-        uint64 openedAt;
+        uint256 firstReceiptId;    // Receipts with a lower ID were written before the deal opened
         uint64 deadline;
         uint16 minAgreementBps;
         uint8 minModelCount;
@@ -55,8 +58,10 @@ contract ReceiptGatedEscrow {
     error RequesterMismatch();
     error AgentIdMismatch();
     error ReceiptOlderThanDeal();
+    error NotFirstReceipt(uint256 firstAttestationId);
     error VerdictNotAccepted();
     error DeadlineNotReached();
+    error PaymentOwed();
     error TransferFailed();
 
     constructor(VerificationRegistryV2 registry_) {
@@ -82,7 +87,7 @@ contract ReceiptGatedEscrow {
                 amount: msg.value,
                 claimHash: claimHash,
                 requesterAgentId: requesterAgentId,
-                openedAt: uint64(block.timestamp),
+                firstReceiptId: registry.totalVerifications(),
                 deadline: deadline,
                 minAgreementBps: minAgreementBps,
                 minModelCount: minModelCount,
@@ -105,7 +110,17 @@ contract ReceiptGatedEscrow {
         if (receipt.claimHash != deal.claimHash) revert ClaimMismatch();
         if (receipt.requester != deal.payer) revert RequesterMismatch();
         if (receipt.requesterAgentId != deal.requesterAgentId) revert AgentIdMismatch();
-        if (receipt.timestamp < deal.openedAt) revert ReceiptOlderThanDeal();
+        if (attestationId < deal.firstReceiptId) revert ReceiptOlderThanDeal();
+
+        // Only the first matching receipt counts, so neither side can wait for an answer it prefers.
+        uint256[] memory ids = registry.getAttestationIdsByClaim(deal.claimHash);
+        for (uint256 i = 0; i < ids.length && ids[i] < attestationId; i++) {
+            if (ids[i] < deal.firstReceiptId) continue;
+            VerificationRegistryV2.VerificationReceipt memory earlier = registry.getVerification(ids[i]);
+            if (earlier.requester == deal.payer && earlier.requesterAgentId == deal.requesterAgentId) {
+                revert NotFirstReceipt(ids[i]);
+            }
+        }
 
         deal.pinned = true;
         deal.attestationId = attestationId;
@@ -119,24 +134,20 @@ contract ReceiptGatedEscrow {
         if (amount == 0) revert AlreadySettled();
         if (!deal.pinned) revert NotPinned();
 
-        VerificationRegistryV2.VerificationReceipt memory receipt = registry.getVerification(deal.attestationId);
-        if (
-            receipt.verdict != VerificationRegistryV2.Verdict.AGREE ||
-            receipt.agreementBps < deal.minAgreementBps ||
-            receipt.modelCount < deal.minModelCount
-        ) revert VerdictNotAccepted();
+        if (!_meetsTerms(deal)) revert VerdictNotAccepted();
 
         deal.amount = 0;
         emit Released(dealId, amount);
         _send(deal.payee, amount);
     }
 
-    /// @notice Return the money to the payer once the deadline has passed without a release.
+    /// @notice Return the money to the payer after the deadline, unless the pinned receipt earned the payment.
     function refund(uint256 dealId) external {
         Deal storage deal = _deals[dealId];
         uint256 amount = deal.amount;
         if (amount == 0) revert AlreadySettled();
         if (block.timestamp <= deal.deadline) revert DeadlineNotReached();
+        if (deal.pinned && _meetsTerms(deal)) revert PaymentOwed();
 
         deal.amount = 0;
         emit Refunded(dealId, amount);
@@ -145,6 +156,14 @@ contract ReceiptGatedEscrow {
 
     function getDeal(uint256 dealId) external view returns (Deal memory) {
         return _deals[dealId];
+    }
+
+    function _meetsTerms(Deal storage deal) private view returns (bool) {
+        VerificationRegistryV2.VerificationReceipt memory receipt = registry.getVerification(deal.attestationId);
+        return
+            receipt.verdict == VerificationRegistryV2.Verdict.AGREE &&
+            receipt.agreementBps >= deal.minAgreementBps &&
+            receipt.modelCount >= deal.minModelCount;
     }
 
     function _send(address to, uint256 amount) private {
